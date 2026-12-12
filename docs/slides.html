@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coase and AI traders slides</title>
+<meta name="claude:search" content="A slide deck for an economics class presentation on whether LLM trading agents reach the Coase outcome in a simulated emissions permit market. Slides cover the question, hypotheses, market design, exact benchmark, allocation treatments, agent setup, validation with scripted bots, results charts, price paths, agent quotes and limitations. Horizontal slides with previous and next buttons, in a ruled, newspaper-like style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#111,#eeeae4);--soft:light-dark(#55504a,#b4ada4);--panel:light-dark(#fff,#221f1c);--rule:light-dark(#cfcac2,#3a3531);--brick:light-dark(#c8371e,#ff6a4d);--track:light-dark(#efece7,#2c2825);--haiku:light-dark(#257de0,#338ced);--sonnet:light-dark(#f47230,#e76624)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+#deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;padding:clamp(12px,3vw,32px)}
+.frame{width:min(100%,calc((100vh - 110px)*16/9),1240px);aspect-ratio:16/9;background:var(--panel);border:1px solid var(--rule);padding:clamp(16px,3.2vw,44px);display:flex;flex-direction:column;overflow:hidden;container-type:inline-size;position:relative}
+@media(max-width:700px){.frame{aspect-ratio:auto;min-height:100%;overflow:auto}}
+.kicker{font-size:max(13px,1.5cqw);color:var(--brick);font-weight:700;margin:0 0 .6em}
+h1{font-size:clamp(30px,5.2cqw,60px);line-height:1.05;margin:0 0 .4em;max-width:18ch}
+h2{font-size:clamp(24px,3.6cqw,44px);line-height:1.08;margin:0 0 .6em;max-width:28ch}
+p,li{font-size:max(15px,1.75cqw);max-width:62ch}
+ul{padding-left:1.1em;margin:.2em 0}li{margin:.25em 0}
+.sub{color:var(--soft);font-size:max(15px,2cqw)}
+.foot{margin-top:auto;font-size:max(13px,1.2cqw);color:var(--soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:10px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3cqw,40px);flex:1}
+.cols.w{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media(max-width:700px){.cols,.cols.w{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(28px,5cqw,64px);font-weight:700;line-height:1}
+.fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:.4em 0 1em}
+.fig div{border-top:3px solid var(--ink);padding-top:8px}
+.fig span{display:block;color:var(--soft);font-size:max(13px,1.4cqw)}
+.bars{display:grid;gap:max(6px,.9cqw)}
+.bar .lab{display:flex;justify-content:space-between;gap:10px;font-size:max(13px,1.45cqw);margin-bottom:3px}
+.bar .tr{height:max(14px,2cqw);background:var(--track);position:relative}
+.bar .fill{height:100%}
+.bar .mk{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--soft)}
+.haiku .fill{background:var(--haiku)}.sonnet .fill{background:var(--sonnet)}.ink .fill{background:var(--ink)}.ref .fill{background:var(--soft)}.hot .fill{background:var(--brick)}
+.grp{font-weight:700;font-size:max(14px,1.6cqw);margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:max(13px,1.4cqw);font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.35em .5em;border-bottom:1px solid var(--rule)}
+th{border-bottom:2px solid var(--ink)}td.n,th.n{text-align:right}
+.scroll{overflow-x:auto}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:.5em 0}
+@media(max-width:700px){.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.steps div{background:var(--track);padding:10px;font-size:max(13px,1.4cqw)}
+.steps b{display:block;color:var(--brick)}
+blockquote{margin:0 0 .7em;padding-left:12px;border-left:3px solid var(--rule);font-size:max(14px,1.55cqw);max-width:none}
+blockquote cite{display:block;color:var(--soft);font-style:normal;font-size:max(13px,1.25cqw);margin-top:2px}
+blockquote.h{border-color:var(--haiku)}blockquote.s{border-color:var(--sonnet)}
+.flag{display:inline-block;background:var(--brick);color:#fff;font-size:max(12px,1.2cqw);font-weight:700;padding:2px 8px;margin-left:8px;vertical-align:middle}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:max(13px,1.35cqw);color:var(--soft);margin-top:8px}
+.key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+svg text{fill:var(--soft);font-size:12px;font-family:inherit}
+nav{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 16px;border-top:1px solid var(--rule);background:var(--bg)}
+nav button{font:inherit;font-size:16px;min-width:44px;min-height:44px;padding:0 16px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);cursor:pointer}
+nav button:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+#count{min-width:5em;text-align:center;color:var(--soft);font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){#deck{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="deck" tabindex="0" aria-label="Slides">
+
+<section class="slide" id="title"><div class="frame">
+ <p class="kicker">ECON 630-02 · Computation for Economists · Final project</p>
+ <h1>Do AI traders obey Coase?</h1>
+ <p class="sub">LLM agents trading emissions permits in a simulated EU ETS-style market, and whether the starting allocation changes the outcome.</p>
+ <div class="bars" style="margin-top:auto;max-width:640px" id="title-bars"></div>
+ <div class="foot"><span>Share of possible savings captured, grandfathered allocation</span><span id="data-tag"></span></div>
+</div></section>
+
+<section class="slide" id="question"><div class="frame">
+ <p class="kicker">The question</p>
+ <h2>Does who starts with the permits change how efficient the market is?</h2>
+ <div class="cols">
+  <div>
+   <p><b>Coase (1960), Montgomery (1972):</b> with tradable rights and low transaction costs, permits flow to whoever values them most. The starting allocation changes <i>who pays</i>, not <i>total cost</i>.</p>
+   <p><b>Why it matters:</b> regulators choose between grandfathering, free allocation and auctions partly on this assumption. The EU ETS began with grandfathering.</p>
+  </div>
+  <div>
+   <p><b>Why LLM agents:</b> firms increasingly delegate trading to software, and LLM agents are a new kind of trader. Do they reproduce textbook market behavior?</p>
+   <p><b>Approach:</b> adapted from Mazur (2025), “Emergent Price-Fixing by LLM Auction Agents”: LLM traders in a sealed-bid batch market with private values.</p>
+  </div>
+ </div>
+ <div class="foot"><span>Coase, R. (1960). Montgomery, W.D. (1972). Hahn, R.W. (1984). Mazur, L. (2025), LessWrong.</span></div>
+</div></section>
+
+<section class="slide" id="hypotheses"><div class="frame">
+ <p class="kicker">Hypotheses</p>
+ <h2>Coase versus three ways it could fail</h2>
+ <div class="scroll"><table>
+  <thead><tr><th>Hypothesis</th><th>Prediction</th><th>Source</th></tr></thead>
+  <tbody>
+   <tr><td><b>H0</b></td><td>Efficiency is the same under every allocation</td><td>Coase, Montgomery</td></tr>
+   <tr><td><b>H1</b></td><td>A concentrated allocation lowers efficiency through market power</td><td>Hahn (1984)</td></tr>
+   <tr><td><b>H2</b></td><td>Agents anchor on their starting position (an endowment-style effect), so allocation matters</td><td>Behavioral economics</td></tr>
+   <tr><td><b>H3</b></td><td>Whether Coase holds depends on the agent's sophistication</td><td>Haiku 5.5 vs. Sonnet 5.5</td></tr>
+  </tbody>
+ </table></div>
+ <div class="foot"><span>H3 was added after dry runs showed a large gap between the two models.</span></div>
+</div></section>
+
+<section class="slide" id="economy"><div class="frame">
+ <p class="kicker">The market</p>
+ <h2>Six firms, one cap, very different abatement costs</h2>
+ <div class="cols w">
+  <div>
+   <div class="bars" id="mac-bars"></div>
+   <div class="foot" style="margin-top:8px"><span>Cost of the k-th tonne abated = slope × k (€). Bar = slope.</span></div>
+  </div>
+  <div>
+   <div class="fig" style="grid-template-columns:minmax(0,1fr)">
+    <div><b class="big">72</b><span>permits for 120 tonnes of baseline emissions: a 40% cut</span></div>
+   </div>
+   <ul>
+    <li>After trading, each firm automatically makes its cheapest cuts to cover any shortfall.</li>
+    <li>Emissions always equal the cap, so trading only changes what reaching it <b>costs</b>.</li>
+    <li>Firm cost = abatement + permits bought − permits sold.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section class="slide" id="benchmark"><div class="frame">
+ <p class="kicker">The benchmark</p>
+ <h2>The least-cost outcome is solved exactly</h2>
+ <div class="fig">
+  <div><b class="big">€545</b><span>least-cost total (C_min)</span></div>
+  <div><b class="big">€21–22</b><span>competitive permit price (p*)</span></div>
+  <div><b class="big">9·20·18·13·12·0</b><span>optimal holdings, firms A–F</span></div>
+ </div>
+ <p>Pool every tonne of abatement from every firm, take the 48 cheapest. Exact because costs are convex; checked against a linear program.</p>
+ <p style="font-size:max(17px,2.2cqw);margin-top:.6em"><b>Efficiency = (C<sub>no-trade</sub> − C<sub>realized</sub>) / (C<sub>no-trade</sub> − C<sub>min</sub>)</b></p>
+ <p class="sub">The share of the possible savings the market actually captured. Also reported: cost above €545 in euros.</p>
+</div></section>
+
+<section class="slide" id="treatments"><div class="frame">
+ <p class="kicker">The treatments</p>
+ <h2>Same 72 permits, four ways to hand them out</h2>
+ <div class="cols w">
+  <div class="scroll"><table>
+   <thead><tr><th>Treatment</th><th>Permits A–F</th><th>Why</th></tr></thead>
+   <tbody>
+    <tr><td><b>T1</b> Grandfathering</td><td>18 · 15 · 12 · 12 · 9 · 6</td><td>EU ETS Phases 1–2; every firm starts short</td></tr>
+    <tr><td><b>T3</b> Inverted</td><td>30 · 8 · 4 · 10 · 5 · 15</td><td>Cheapest abaters get the most</td></tr>
+    <tr><td><b>T4</b> Concentrated</td><td>36 · 8 · 7 · 7 · 7 · 7</td><td>Power firm holds 50%: a dominant seller</td></tr>
+    <tr><td><b>T5</b> Efficient</td><td>9 · 20 · 18 · 13 · 12 · 0</td><td>Control: nothing to gain from trading</td></tr>
+   </tbody>
+  </table></div>
+  <div>
+   <p class="grp" style="margin-top:0">Cost if nobody trades (€)</p>
+   <div class="bars" id="nt-bars"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="slide" id="mechanism"><div class="frame">
+ <p class="kicker">How a round works</p>
+ <h2>Sealed orders, one clearing price, six rounds</h2>
+ <div class="steps">
+  <div><b>1. See</b>Own cost table, holdings, last trade, past prices, own notes</div>
+  <div><b>2. Order</b>Up to 3 buy and 3 sell steps, each a quantity and a limit price</div>
+  <div><b>3. Clear</b>All trades at one price where supply meets demand</div>
+  <div><b>4. Settle</b>Permits and cash move; repeat for 6 rounds, then comply</div>
+ </div>
+ <div class="cols">
+  <ul>
+   <li><b>Private:</b> each firm's own costs and holdings</li>
+   <li><b>Public:</b> cap, number of firms, past prices and volumes</li>
+   <li><b>No chat</b> between agents</li>
+  </ul>
+  <ul>
+   <li>No short selling; a firm's bids must sit below its own asks</li>
+   <li>Invalid orders are rejected and logged</li>
+   <li>Each session uses a fixed random seed, so any session can be re-run</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="slide" id="agents"><div class="frame">
+ <p class="kicker">The agents</p>
+ <h2>Two Claude models, told only their own costs and the rules</h2>
+ <div class="cols">
+  <div>
+   <ul>
+    <li><b>Models:</b> Claude Haiku 5.5 (small, cheap) and Claude Sonnet 5.5 (larger), low effort setting</li>
+    <li><b>Role:</b> trading manager of a named firm and sector; goal is to minimize its own total cost</li>
+    <li><b>Never mentioned:</b> Coase, efficiency, welfare, equilibrium</li>
+    <li><b>Reply:</b> structured JSON orders plus a private note to its future self</li>
+   </ul>
+  </div>
+  <div>
+   <div class="scroll"><table>
+    <thead><tr><th>Arm</th><th>Treatments</th><th class="n">Sessions</th></tr></thead>
+    <tbody>
+     <tr><td>Haiku 5.5</td><td>T1, T3, T4, T5</td><td class="n">8 each</td></tr>
+     <tr><td>Sonnet 5.5</td><td>T1, T4</td><td class="n">6 each</td></tr>
+     <tr><td><b>Total</b></td><td></td><td class="n"><b>44 sessions, 1,584 calls</b></td></tr>
+    </tbody>
+   </table></div>
+   <p class="sub" style="margin-top:.6em">Rules include one clarifying line: any firm may buy or sell whatever its position.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="slide" id="validation"><div class="frame">
+ <p class="kicker">Validation</p>
+ <h2>The market works: truthful bots reach the optimum every time</h2>
+ <div class="cols w">
+  <div class="bars" id="bot-bars"></div>
+  <div>
+   <p><b>Truthful bots</b> bid exactly what each permit is worth to them: 100% in one round at €21.50.</p>
+   <p><b>Zero-intelligence bots</b> (Gode &amp; Sunder 1993) bid at random but never at a loss: the no-reasoning floor.</p>
+   <p class="sub">38 automated tests also check the clearing rule, the benchmark and that permits and cash are conserved.</p>
+  </div>
+ </div>
+ <div class="foot"><span>Bots run for the same 6 rounds as the LLM sessions; random bots averaged over 20 sessions.</span></div>
+</div></section>
+
+<section class="slide" id="results"><div class="frame">
+ <p class="kicker">Results <span class="flag" id="res-flag">Pilot data</span></p>
+ <h2 id="res-title">Sonnet captures nearly all savings; Haiku depends on the allocation</h2>
+ <div class="cols w">
+  <div class="bars" id="res-bars"></div>
+  <div>
+   <p id="res-read1"><b>Haiku</b> freezes when every firm starts short (T1) and only partly trades in T4, but reaches 99.6% when cheap firms start with surplus (T3).</p>
+   <p id="res-read2"><b>Sonnet</b> reaches about 99–100% under both allocations it faced.</p>
+   <div class="key"><span><i style="background:var(--haiku)"></i>Haiku 5.5</span><span><i style="background:var(--sonnet)"></i>Sonnet 5.5</span><span><i style="background:var(--soft);width:2px"></i>Random-bot floor</span></div>
+  </div>
+ </div>
+ <div class="foot"><span id="res-foot">One session per cell; full run (44 sessions) with confidence intervals and tests to follow.</span></div>
+</div></section>
+
+<section class="slide" id="prices"><div class="frame">
+ <p class="kicker">Mechanism <span class="flag">Pilot data</span></p>
+ <h2>Prices fall toward the competitive level, Haiku's more slowly</h2>
+ <svg id="price-svg" role="img" aria-label="Clearing price by round for each pilot session, compared with the competitive price band" style="width:100%;flex:1;min-height:220px"></svg>
+ <div class="key" id="price-key"></div>
+</div></section>
+
+<section class="slide" id="quotes"><div class="frame">
+ <p class="kicker">In their own words</p>
+ <h2>Haiku reasons from its own position; Sonnet reads the market</h2>
+ <div class="cols">
+  <div>
+   <blockquote class="h">“Short 12 permits … no sells since I'm a net buyer.”<cite>Haiku, power firm (cheapest abater), T1, round 1</cite></blockquote>
+   <blockquote class="h">“Short 2 permits … selling is never profitable.”<cite>Haiku, power firm, T4, round 3, after trades at €57, when its next permit cost only €3 to replace</cite></blockquote>
+  </div>
+  <div>
+   <blockquote class="s">“Prices falling (33, 27.5); selling at asks above my cost (18+), bids below 17.”<cite>Sonnet, power firm, T1, round 3</cite></blockquote>
+   <blockquote class="s">“Selling up to 8 units where marginal abatement cost (1–8) is far below price ~47.”<cite>Sonnet, power firm, T4, round 3</cite></blockquote>
+  </div>
+ </div>
+ <div class="foot"><span>Quotes are the agents' private notes, from the pilot sessions.</span></div>
+</div></section>
+
+<section class="slide" id="answer"><div class="frame">
+ <p class="kicker">So, does Coase hold? <span class="flag">Provisional</span></p>
+ <h2>For capable agents, yes. For simpler ones, the allocation decides</h2>
+ <ul>
+  <li><b>H0 (Coase):</b> holds for Sonnet so far; rejected for Haiku, where efficiency ranges from 0% to 99.6% by allocation.</li>
+  <li><b>H1 (market power):</b> Haiku's dominant seller in T4 stopped selling early, but its notes point to the “I'm short” habit, not strategic withholding.</li>
+  <li><b>H2 (anchoring):</b> supported for Haiku: firms that start short won't sell, even when selling pays.</li>
+  <li><b>H3 (sophistication):</b> supported: the larger model behaves like the textbook market.</li>
+ </ul>
+ <p class="sub">Policy reading: if trading is delegated to AI agents, allocation rules can matter again unless the agents are capable enough.</p>
+ <div class="foot"><span>To be confirmed with the full 44-session run and statistical tests.</span></div>
+</div></section>
+
+<section class="slide" id="limits"><div class="frame">
+ <p class="kicker">Limits and next steps</p>
+ <h2>What this design can't tell us yet</h2>
+ <div class="cols">
+  <ul>
+   <li>One stylized market; costs are linear and known to each firm</li>
+   <li>Two models, one prompt wording, low effort setting</li>
+   <li>Short sessions (6 rounds) and few sessions per cell</li>
+   <li>Agents see costs for only their next 8 permits each round</li>
+   <li>Orders are limited to 3 price steps, which encourages block pricing</li>
+  </ul>
+  <ul>
+   <li><b>Next:</b> a chat channel, to test collusion as in Mazur (2025)</li>
+   <li>Neutral “tokens” wording vs. emissions wording</li>
+   <li>Auction allocation (EU ETS Phase 3 onward)</li>
+   <li>More models, rounds and sessions</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="slide" id="end"><div class="frame" style="justify-content:center">
+ <h1>Questions?</h1>
+ <p class="sub">Code, data and analysis notebook: project repository (branch experiment-build).</p>
+</div></section>
+
+</div>
+<nav aria-label="Slide controls">
+ <button id="prev" type="button" aria-label="Previous slide">←</button>
+ <span id="count" aria-live="polite">1 / 1</span>
+ <button id="next" type="button" aria-label="Next slide">→</button>
+</nav>
+
+<script>
+{
+ // ---- Data: replace RESULTS with the full-run numbers when available ----
+ const RESULTS = {
+  status: "pilot", // "pilot" or "final"
+  cells: [
+   // model, treatment, efficiency (%), ci low, ci high, sessions
+   ["haiku","T1",0,null,null,1],["sonnet","T1",100,null,null,1],
+   ["haiku","T3",99.6,null,null,1],
+   ["haiku","T4",69.7,null,null,1],["sonnet","T4",99.1,null,null,1]
+  ],
+  prices: [
+   ["haiku","T3",[50,51,40,29,24,null]],
+   ["haiku","T4",[57,null,56,48,45.5,null]],
+   ["sonnet","T1",[33,27.5,24,22,null,null]],
+   ["sonnet","T4",[52,47,44,38.5,32,26.5]]
+  ]
+ };
+ const ZI = {T1:10.4, T3:13.9, T4:10.2};
+ const TN = {T1:"T1 Grandfathering", T3:"T3 Inverted", T4:"T4 Concentrated"};
+ const MN = {haiku:"Haiku 5.5", sonnet:"Sonnet 5.5"};
+ const $ = id => document.getElementById(id);
+ const bar = (label, v, cls, txt, mark) =>
+  `<div class="bar ${cls}"><div class="lab"><span>${label}</span><b>${txt ?? v + "%"}</b></div><div class="tr"><div class="fill" style="width:${Math.max(0, Math.min(100, v))}%"></div>${mark != null ? `<div class="mk" style="left:${mark}%"></div>` : ""}</div></div>`;
+
+ $("data-tag").textContent = RESULTS.status === "pilot" ? "Pilot data, one session each" : "Full run";
+ $("title-bars").innerHTML = RESULTS.cells.filter(c => c[1] === "T1")
+  .map(c => bar(MN[c[0]], c[2], c[0])).join("");
+
+ const firms = [["A","Power",1],["F","Pulp and paper",2],["D","Chemicals",3],["B","Steel",4],["E","Oil refining",6],["C","Cement",8]];
+ $("mac-bars").innerHTML = firms.map(([f,s,c]) => bar(`Firm ${f} · ${s}`, c / 8 * 100, c <= 2 ? "hot" : "ink", `€${c}`)).join("");
+
+ const nt = [["T1 Grandfathering",840],["T3 Inverted",2195],["T4 Concentrated",1841],["T5 Efficient",545]];
+ $("nt-bars").innerHTML = nt.map(([n,v]) => bar(n, v / 2195 * 100, v === 545 ? "ref" : "ink", `€${v.toLocaleString("en-US")}`)).join("")
+  + `<p class="sub" style="margin:4px 0 0">Every treatment can reach €545 with trading.</p>`;
+
+ $("bot-bars").innerHTML = ["T1","T3","T4"].map(t =>
+  `<div class="grp">${TN[t]}</div>` + bar("Truthful bots", 100, "ink") + bar("Random bots", ZI[t], "ref")).join("");
+
+ $("res-bars").innerHTML = ["T1","T3","T4"].map(t =>
+  `<div class="grp">${TN[t]}</div>` + RESULTS.cells.filter(c => c[1] === t).map(c => {
+    const ci = c[3] != null ? ` (95% CI ${c[3]}–${c[4]}%)` : "";
+    return bar(`${MN[c[0]]}${c[5] > 1 ? `, n=${c[5]}` : ""}`, c[2], c[0], `${c[2]}%${ci}`, ZI[t]);
+  }).join("")).join("");
+ if (RESULTS.status !== "pilot") $("res-flag").textContent = "Full run";
+
+ // ---- Price chart (SVG drawn at its own width) ----
+ const svg = $("price-svg");
+ const col = m => getComputedStyle(document.documentElement).getPropertyValue(m === "haiku" ? "--haiku" : "--sonnet").trim();
+ const dash = {T1:"", T3:"2 4", T4:"8 4"};
+ function draw() {
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const L = 44, R = 130, T = 10, B = 28, lo = 15, hi = 60, n = 6;
+  const x = r => L + (r - 1) / (n - 1) * (W - L - R);
+  const y = p => T + (hi - p) / (hi - lo) * (H - T - B);
+  let s = `<rect x="${L}" y="${y(22)}" width="${W - L - R}" height="${y(21) - y(22)}" fill="var(--rule)"/>`;
+  s += `<text x="${W - R + 6}" y="${y(21.5) + 4}">competitive €21–22</text>`;
+  for (const p of [20,30,40,50,60]) s += `<line x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}" stroke="var(--rule)" stroke-width="0.6"/><text x="${L - 6}" y="${y(p) + 4}" text-anchor="end">€${p}</text>`;
+  for (let r = 1; r <= n; r++) s += `<text x="${x(r)}" y="${H - 8}" text-anchor="middle">Round ${r}</text>`;
+  for (const [m, t, ps] of RESULTS.prices) {
+   const pts = ps.map((p, i) => p == null ? null : [x(i + 1), y(p)]).filter(Boolean);
+   s += `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${col(m)}" stroke-width="2.5" stroke-dasharray="${dash[t]}"/>`;
+   s += pts.map(([a, b]) => `<circle cx="${a}" cy="${b}" r="4" fill="${col(m)}" stroke="var(--panel)" stroke-width="2"/>`).join("");
+   const [lx, ly] = pts[pts.length - 1];
+   s += `<text x="${lx + 8}" y="${ly + 4}" style="fill:var(--ink)">${MN[m].split(" ")[0]} ${t}</text>`;
+  }
+  svg.innerHTML = s;
+ }
+ const ro = new ResizeObserver(draw); ro.observe(svg);
+ $("price-key").innerHTML = `<span>Line style: solid T1 · dotted T3 · dashed T4. Rounds without trade are skipped.</span>`;
+
+ // ---- Navigation ----
+ const deck = $("deck"), slides = [...deck.querySelectorAll(".slide")];
+ const cur = () => Math.round(deck.scrollLeft / deck.clientWidth);
+ const go = i => slides[Math.max(0, Math.min(slides.length - 1, i))].scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", inline: "start", block: "nearest"});
+ const upd = () => { const i = cur(); $("count").textContent = `${i + 1} / ${slides.length}`; if (location.hash !== "#" + slides[i].id) history.replaceState(null, "", "#" + slides[i].id); };
+ $("prev").addEventListener("click", () => go(cur() - 1));
+ $("next").addEventListener("click", () => go(cur() + 1));
+ document.addEventListener("keydown", e => {
+  if (["ArrowRight","PageDown"," "].includes(e.key)) { e.preventDefault(); go(cur() + 1); }
+  if (["ArrowLeft","PageUp"].includes(e.key)) { e.preventDefault(); go(cur() - 1); }
+ });
+ let tm; deck.addEventListener("scroll", () => { clearTimeout(tm); tm = setTimeout(upd, 80); });
+ const start = () => { const i = slides.findIndex(s => "#" + s.id === location.hash); if (i > 0) deck.scrollLeft = i * deck.clientWidth; upd(); };
+ addEventListener("hashchange", () => { const i = slides.findIndex(s => "#" + s.id === location.hash); if (i >= 0 && i !== cur()) go(i); });
+ start();
+}
+</script>
+</body>
+</html>
