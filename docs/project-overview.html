@@ -73,7 +73,7 @@ footer{font-size:14px;color:var(--soft)}
    <p class="lede">Early runs suggest it depends on the model: a capable model gets close to the least-cost outcome, while a smaller one gets stuck in a way that depends on who starts with the permits.</p>
    <div class="verdict">
     <p><b>Where we are:</b> the market, benchmark, test traders, LLM agents and experiment runner are built and tested (38 tests pass). The design is fixed at about 1,600 LLM calls.</p>
-    <p><b>Next:</b> run the pilot (one session per cell) while watching usage, then run the full design.</p>
+    <p><b>Next:</b> the pilot ran cleanly; size the full run from the pilot's usage, then run the remaining 38 sessions.</p>
    </div>
   </div>
   <div class="panel" aria-label="Efficiency in dry runs and bot checks">
@@ -239,6 +239,19 @@ footer{font-size:14px;color:var(--soft)}
   </tbody>
  </table></div>
  <p class="note">All 120 dry-run decisions were valid JSON, with zero rejected orders.</p>
+ <h3>Pilot (one 6-round session per cell; part of the final data)</h3>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Cell</th><th class="n">Efficiency</th><th class="n">Trades</th><th class="n">Final price</th></tr></thead>
+  <tbody>
+   <tr><td>Haiku, T1 grandfathering</td><td class="n">0%</td><td class="n">0</td><td class="n">—</td></tr>
+   <tr><td>Haiku, T3 inverted</td><td class="n">99.6%</td><td class="n">34</td><td class="n">€24</td></tr>
+   <tr><td>Haiku, T4 concentrated</td><td class="n">69.7%</td><td class="n">15</td><td class="n">€45.50</td></tr>
+   <tr><td>Haiku, T5 efficient</td><td class="n">n/a</td><td class="n">0 (correct)</td><td class="n">—</td></tr>
+   <tr><td>Sonnet, T1 grandfathering</td><td class="n"><b>100%</b></td><td class="n">18</td><td class="n">€22</td></tr>
+   <tr><td>Sonnet, T4 concentrated</td><td class="n"><b>99.1%</b></td><td class="n">33</td><td class="n">€26.50</td></tr>
+  </tbody>
+ </table></div>
+ <p class="note">216 calls, no failed decisions, no rejected orders. In T4 Haiku's dominant seller kept the price far above the competitive €21–22.</p>
 </div></section>
 
 <section class="band" id="next"><div class="wrap">
@@ -246,9 +259,9 @@ footer{font-size:14px;color:var(--soft)}
  <ol class="steps">
   <li><span class="who">Julia</span><span><b>Check usage.</b> <i>Partly done:</i> <code>/usage</code> showed 6% of the current session window and 0% of the weekly limit after all setup and dry runs. The pilot will measure exactly how much one session uses. Still to ask the Enterprise admin: whether scripted <code>claude -p</code> use is allowed.</span></li>
   <li><span class="who">Claude</span><span><b>Build <code>run_experiment.py</code>:</b> <i>Done.</i> Runs the design a few sessions at a time, writes one file per session to <code>results/</code>, stops before a budget you set, resumes where it left off, and sets aside sessions with many failed decisions.</span></li>
-  <li><span class="who">Both</span><span><b>Short pilot:</b> <code>python3 run_experiment.py --pilot</code> runs one session per cell (216 calls, about 15 minutes). Check <code>/usage</code> right before and after to size the full run.</span></li>
+  <li><span class="who">Both</span><span><b>Short pilot:</b> <i>Done.</i> One session per cell, 216 calls, no failures, $0.72 API-equivalent (about 13% of the full design). Results are in the pilot table above.</span></li>
   <li><span class="who">Both</span><span><b>Full run</b>, spread across days if the seat limits require it.</span></li>
-  <li><span class="who">Both</span><span><b>Analysis notebook:</b> metrics, statistical tests and charts (efficiency by treatment with bot reference lines, price paths vs. p*, final holdings vs. optimal, cost by firm).</span></li>
+  <li><span class="who">Both</span><span><b>Analysis notebook:</b> <i>Built and running on the pilot data.</i> Metrics, statistical tests and charts (efficiency by treatment with bot reference lines, price paths vs. p*, final holdings vs. optimal, cost by firm).</span></li>
   <li><span class="who">Team</span><span><b>Presentation:</b> question and Coase → market design → exact benchmark → bot validation → LLM results by treatment and model → why (price paths, market power, agent quotes) → limits and future work → conclusion.</span></li>
  </ol>
 </div></section>
