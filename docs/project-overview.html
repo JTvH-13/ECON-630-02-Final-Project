@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permit market project overview</title>
+<meta name="claude:search" content="Status overview of an economics class project in which LLM agents trade emissions permits in a simulated cap-and-trade market to test the Coase theorem. It lists the research question, market design, allocation treatments, agent setup, experimental design, measures, validation results and next steps. Styled as a ruled planning document with bar charts of efficiency results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#111,#eeeae4);--soft:light-dark(#55504a,#b4ada4);--panel:light-dark(#fff,#221f1c);--rule:light-dark(#cfcac2,#3a3531);--brick:light-dark(#c8371e,#ff6a4d);--track:light-dark(#efece7,#2c2825)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:700;margin:0 0 16px;max-width:20ch}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:700;margin:0 0 18px;max-width:30ch}
+h3{font-size:17px;margin:22px 0 8px}
+p,li{max-width:70ch}
+.lede{font-size:18px;color:var(--soft);margin:0 0 6px}
+.meta{font-size:14px;color:var(--soft)}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);white-space:nowrap}
+nav a{color:inherit;text-decoration:none;font-size:14px;font-weight:500;padding:12px 10px;display:inline-block}
+nav a:hover,nav a:focus-visible{color:var(--brick);outline:none}
+@media(max-width:900px){nav{position:static}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--rule);padding:clamp(18px,2.5vw,28px)}
+.bars{display:grid;gap:14px;margin-top:8px}
+.bar .lab{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-bottom:5px}
+.bar .lab b{font-variant-numeric:tabular-nums}
+.bar .tr{height:22px;background:var(--track)}
+.bar .fill{height:100%;background:var(--ink)}
+.bar.hot .fill{background:var(--brick)}
+.bar.ref .fill{background:var(--soft)}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+.verdict{border-left:3px solid var(--brick);padding-left:14px;margin-top:20px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{background:var(--panel);border:1px solid var(--rule);padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;max-width:none}
+.steps .who{font-size:13px;font-weight:700;color:var(--brick);min-width:4.5em}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+section+section{border-top:1px solid var(--rule)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--panel);font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:14px;font-weight:700;border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:6px 0 22px}
+.big div{background:var(--panel);border:1px solid var(--rule);padding:14px}
+.big b{display:block;font-size:clamp(26px,3.5vw,36px);line-height:1.1}
+.big span{font-size:14px;color:var(--soft)}
+.dec{counter-reset:d;list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.dec li{counter-increment:d;padding-left:2em;position:relative;max-width:none}
+.dec li::before{content:counter(d);position:absolute;left:0;font-weight:700;color:var(--brick)}
+code{font-size:14px;background:var(--track);padding:1px 5px;overflow-wrap:anywhere}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap hero">
+  <div>
+   <p class="meta">ECON 630-02 · Computation for Economists · Final project status · 12 December 2026</p>
+   <h1>Do LLM traders reach the Coase outcome in a permit market?</h1>
+   <p class="lede">Early runs suggest it depends on the model: a capable model gets close to the least-cost outcome, while a smaller one gets stuck in a way that depends on who starts with the permits.</p>
+   <div class="verdict">
+    <p><b>Where we are:</b> the market, benchmark, test traders and LLM agents are built and tested (35 tests pass). The design is fixed at about 1,600 LLM calls.</p>
+    <p><b>Next:</b> check the Claude Code seat's usage limits, then build the experiment runner, pilot it, and run the full design.</p>
+   </div>
+  </div>
+  <div class="panel" aria-label="Efficiency in dry runs and bot checks">
+   <h3 style="margin-top:0">Share of possible savings captured</h3>
+   <div class="bars" id="hero-bars"></div>
+   <p class="note">LLM rows are single 5-round test sessions: a preview, not results. Bot rows are from 10-round runs; the random-bot figure is the range of means across treatments.</p>
+  </div>
+ </div>
+</header>
+
+<nav aria-label="Sections"><div class="scroll">
+ <a href="#question">Question</a><a href="#market">Market</a><a href="#treatments">Treatments</a><a href="#agents">Agents</a><a href="#design">Design</a><a href="#measures">Measures</a><a href="#built">Built &amp; verified</a><a href="#next">Next steps</a><a href="#future">Future work</a>
+</div></nav>
+
+<main>
+<section class="band" id="question"><div class="wrap">
+ <h2>The question tests Coase against three alternatives</h2>
+ <p><b>When LLM agents trade emissions permits, does the initial allocation change how efficient the outcome is?</b> The Coase theorem (Montgomery 1972 for permit markets) says no: trading should move permits to the firms that value them most, so allocation changes <i>who pays</i>, not <i>total cost</i>.</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Hypothesis</th><th>Prediction</th><th>Source</th></tr></thead>
+  <tbody>
+   <tr><td><b>H0</b></td><td>Efficiency is the same across allocations</td><td>Coase / Montgomery</td></tr>
+   <tr><td><b>H1</b></td><td>Efficiency falls when one firm holds a concentrated allocation</td><td>Hahn (1984), market power</td></tr>
+   <tr><td><b>H2</b></td><td>LLMs anchor on their starting position, for example refusing to sell while short, so allocation matters</td><td>Behavioral / endowment effect</td></tr>
+   <tr><td><b>H3</b> (new)</td><td>Whether Coase holds depends on agent sophistication (Haiku vs. Sonnet)</td><td>Dry-run evidence</td></tr>
+  </tbody>
+ </table></div>
+ <p class="meta">Method adapted from Lech Mazur, “Emergent Price-Fixing by LLM Auction Agents” (LessWrong, 2025): six LLM traders in a sealed-bid batch auction with private values and public price history.</p>
+</div></section>
+
+<section class="band" id="market"><div class="wrap">
+ <h2>Six stylized EU ETS firms share a 72-permit cap</h2>
+ <div class="big">
+  <div><b>72</b><span>permits, a 40% cut from 120</span></div>
+  <div><b>€545</b><span>least-cost total (C_min)</span></div>
+  <div><b>€21–22</b><span>competitive permit price (p*)</span></div>
+ </div>
+ <div class="grid2">
+  <div>
+   <div class="scroll"><table>
+    <thead><tr><th>Firm</th><th>Sector</th><th class="n">Emissions</th><th class="n">Cost slope</th><th class="n">Optimal holdings</th></tr></thead>
+    <tbody id="firms"></tbody>
+   </table></div>
+   <p class="note">The k-th unit of abatement costs slope × k euros. Optimal holdings come from the exact benchmark (greedy pooling, verified with a linear program).</p>
+  </div>
+  <div>
+   <h3 style="margin-top:0">Rules</h3>
+   <ul>
+    <li><b>Compliance:</b> after trading, each firm automatically makes its cheapest cuts to cover any shortfall, so emissions always equal the cap. Trading only changes the cost.</li>
+    <li><b>Payoffs:</b> firm cost = abatement cost + permits bought − permits sold. Social cost is the sum of abatement costs, since payments between firms cancel out.</li>
+    <li><b>Clearing:</b> uniform-price sealed-bid call market, one price per round. Up to 3 buy and 3 sell steps per firm per round. No short selling; own bids must be below own asks; cash isn't a constraint; invalid orders are rejected and logged.</li>
+    <li><b>Information:</b> private costs (as a marginal-value table), holdings and cash; public cap, number of firms, and past prices and volumes. No chat.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="treatments"><div class="wrap">
+ <h2>Four allocations of the same 72 permits</h2>
+ <p>Cap, costs and rules stay fixed; only the starting split changes. Bars show the cost with no trading against the €545 minimum.</p>
+ <div class="bars" id="treat-bars"></div>
+ <div class="scroll" style="margin-top:22px"><table class="stack">
+  <thead><tr><th>Treatment</th><th>Allocation A–F</th><th class="n">No-trade cost</th><th>Purpose</th></tr></thead>
+  <tbody id="treat-table"></tbody>
+ </table></div>
+ <p class="note">The equal-split treatment (T2) was dropped: like T1 it leaves every firm short, so it adds little.</p>
+</div></section>
+
+<section class="band" id="agents"><div class="wrap">
+ <h2>Agents get private costs and public prices, never the textbook answer</h2>
+ <div class="grid2">
+  <ul>
+   <li><b>Backend:</b> Claude Code headless (<code>claude -p</code>) on the Enterprise seat, with no tools, MCP servers or project settings. Switching to the Claude API is a one-line change.</li>
+   <li><b>Models:</b> Claude Haiku 5.5 and Claude Sonnet 5.5, effort fixed at low. Temperature can't be set on current models, so variability is handled by replication.</li>
+   <li><b>System prompt:</b> trading manager of a named firm and sector, the market rules, and the objective of minimizing own total cost. It never mentions Coase, efficiency, welfare or equilibrium.</li>
+   <li><b>Clarifying sentence, on for all runs:</b> any firm may buy or sell whatever its position; selling above own selling cost (or buying below own saving) lowers total cost. Rules only, nothing about other firms or prices.</li>
+  </ul>
+  <ul>
+   <li><b>Each round the agent sees:</b> holdings, what it traded last round, a private cost table for the next 8 units, public price and volume history, and its own earlier notes.</li>
+   <li><b>It replies with:</b> structured JSON order steps plus a short private note. Invalid replies are retried once, then the agent sits out the round.</li>
+   <li><b>Logged for every decision:</b> full prompt and response, plus the firm's value of one more permit and cost of selling one at that moment, for scoring rationality.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band" id="design"><div class="wrap">
+ <h2>The reduced design needs about 1,600 calls</h2>
+ <div class="scroll"><table>
+  <thead><tr><th>Arm</th><th>Treatments</th><th class="n">Sessions each</th><th class="n">Rounds</th><th class="n">Firms</th><th class="n">LLM calls</th></tr></thead>
+  <tbody>
+   <tr><td>Haiku 5.5</td><td>T1, T3, T4, T5</td><td class="n">8</td><td class="n">6</td><td class="n">6</td><td class="n">1,152</td></tr>
+   <tr><td>Sonnet 5.5</td><td>T1, T4</td><td class="n">6</td><td class="n">6</td><td class="n">6</td><td class="n">432</td></tr>
+   <tr class="tot"><td>Total</td><td></td><td></td><td></td><td></td><td class="n">≈1,584</td></tr>
+  </tbody>
+ </table></div>
+ <p>About 5.5M tokens, ≈$5 at API prices, and about 40 minutes of run time; add about 10% for retries. Sessions differ by random seed (tie-breaking) and the model's own variability; costs are identical across sessions.</p>
+ <h3>Scope decisions taken on 12 December 2026</h3>
+ <ol class="dec">
+  <li>Rounds cut from 10 to 6. Sonnet's prices had settled by round 3 in the dry run.</li>
+  <li>Sessions per treatment cut from 15 to 8 (Haiku) and 6 (Sonnet).</li>
+  <li>T2 (equal split) dropped.</li>
+  <li>Sonnet runs only on T1 and T4, the contrast that matters.</li>
+  <li>The clarifying sentence is fixed on rather than tested as a factor.</li>
+  <li>Chat channel and neutral “tokens” wording moved to future work (the neutral-wording code already exists).</li>
+ </ol>
+</div></section>
+
+<section class="band" id="measures"><div class="wrap">
+ <h2>Efficiency is the headline; the other measures explain it</h2>
+ <div class="grid2">
+  <ul>
+   <li><b>Primary:</b> Efficiency = (C_no-trade − C_realized) / (C_no-trade − C_min), per session, with mean and 95% CI per treatment.</li>
+   <li><b>Deadweight loss</b> = C_realized − C_min, in euros. Needed for T5, where efficiency is 0/0, and fairer across treatments with different possible gains.</li>
+   <li><b>Price discovery:</b> clearing price by round against p* = €21–22.</li>
+   <li><b>Volume traded</b> against the efficient volume; under-trading would support H2.</li>
+   <li><b>Who pays:</b> each firm's cost by treatment. Coase predicts this should change even if efficiency doesn't.</li>
+  </ul>
+  <ul>
+   <li><b>Market power (T4):</b> does the power firm hold back permits or push prices up?</li>
+   <li><b>Agent rationality:</b> invalid orders, and orders selling below own cost or buying above own value.</li>
+   <li><b>Qualitative evidence:</b> quotes from agents' private notes.</li>
+   <li><b>Tests:</b> Kruskal–Wallis or OLS of efficiency on treatment dummies within each model; Haiku vs. Sonnet compared on T1 and T4.</li>
+   <li><b>Reference lines:</b> truthful bots (100%) and zero-intelligence bots (about 17–25%).</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band" id="built"><div class="wrap">
+ <h2>The engine works: truthful bots hit the optimum in every treatment</h2>
+ <div class="grid2">
+  <div>
+   <div class="scroll"><table>
+    <thead><tr><th>File</th><th>Contents</th></tr></thead>
+    <tbody>
+     <tr><td><code>market.py</code></td><td>Firms, costs, exact benchmark, allocations, clearing, session runner with conservation checks, parallel decisions</td></tr>
+     <tr><td><code>bots.py</code></td><td>No-trade, truthful and zero-intelligence (Gode &amp; Sunder) bots</td></tr>
+     <tr><td><code>llm_agent.py</code></td><td>Prompts, ETS/neutral wording, clarifying sentence, structured decisions, Claude API / Claude Code / mock backends, logging</td></tr>
+     <tr><td><code>tests/</code></td><td>35 passing tests: hand-checked 2-firm example, greedy = LP, accounting identities, rejections, bots, agent prompts and mock sessions</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+  <div>
+   <div class="scroll"><table>
+    <thead><tr><th>Treatment</th><th>Truthful bots</th><th>Random bots (mean of 20)</th></tr></thead>
+    <tbody>
+     <tr><td>T1</td><td>100% (price €21.50)</td><td>17%</td></tr>
+     <tr><td>T3</td><td>100%</td><td>25%</td></tr>
+     <tr><td>T4</td><td>100%</td><td>17%</td></tr>
+     <tr><td>T5</td><td>no trades (correct)</td><td>no trades</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+ </div>
+ <h3>Dry runs (single 5-round sessions; a preview, not results)</h3>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Run</th><th class="n">Trades</th><th class="n">Efficiency</th><th>What happened</th></tr></thead>
+  <tbody>
+   <tr><td>Haiku, T1, without sentence</td><td class="n">0</td><td class="n">0%</td><td>Every firm reasoned “I'm short, so I only buy”</td></tr>
+   <tr><td>Haiku, T1, with sentence</td><td class="n">0</td><td class="n">0%</td><td>The sentence didn't change behavior</td></tr>
+   <tr><td>Haiku, T4</td><td class="n">22</td><td class="n">88%</td><td>The power firm sold its surplus</td></tr>
+   <tr><td>Sonnet, T1, with sentence</td><td class="n">19</td><td class="n"><b>99.7%</b></td><td>Price €36 → €26.50 → €23 → €20</td></tr>
+  </tbody>
+ </table></div>
+ <p class="note">All 120 dry-run decisions were valid JSON, with zero rejected orders.</p>
+</div></section>
+
+<section class="band" id="next"><div class="wrap">
+ <h2>Next: confirm usage, then build and run the experiment</h2>
+ <ol class="steps">
+  <li><span class="who">Julia</span><span><b>Check usage.</b> <i>Partly done:</i> <code>/usage</code> showed 6% of the current session window and 0% of the weekly limit after all setup and dry runs. The pilot will measure exactly how much one session uses. Still to ask the Enterprise admin: whether scripted <code>claude -p</code> use is allowed.</span></li>
+  <li><span class="who">Claude</span><span><b>Build <code>run_experiment.py</code>:</b> runs the design a few sessions at a time, writes one log file per session to <code>results/</code>, stops cleanly at a budget you set, and resumes where it left off.</span></li>
+  <li><span class="who">Both</span><span><b>Short pilot:</b> one session per cell to confirm everything runs end to end.</span></li>
+  <li><span class="who">Both</span><span><b>Full run</b>, spread across days if the seat limits require it.</span></li>
+  <li><span class="who">Both</span><span><b>Analysis notebook:</b> metrics, statistical tests and charts (efficiency by treatment with bot reference lines, price paths vs. p*, final holdings vs. optimal, cost by firm).</span></li>
+  <li><span class="who">Team</span><span><b>Presentation:</b> question and Coase → market design → exact benchmark → bot validation → LLM results by treatment and model → why (price paths, market power, agent quotes) → limits and future work → conclusion.</span></li>
+ </ol>
+</div></section>
+
+<section class="band" id="future"><div class="wrap">
+ <h2>Out of scope for now</h2>
+ <ul>
+  <li>A chat channel between agents, to test collusion as in Mazur's article</li>
+  <li>Neutral “tokens” wording versus EU ETS wording</li>
+  <li>The equal-split treatment</li>
+  <li>An auction allocation (EU ETS Phase 3+)</li>
+  <li>More rounds, sessions and models</li>
+ </ul>
+ <footer><p>Source: project status document of 12 December 2026, figures from the project's code and test runs.</p></footer>
+</div></section>
+</main>
+
+<script>
+{
+ const hero=[
+  ["Truthful bots (all treatments)",100,"ref"],
+  ["Sonnet 5.5 · grandfathering (T1)",99.7,"hot"],
+  ["Haiku 5.5 · concentrated (T4)",88,""],
+  ["Random bots (range of means)",25,"ref","17–25%"],
+  ["Haiku 5.5 · grandfathering (T1)",0,"hot"]
+ ];
+ document.getElementById("hero-bars").innerHTML=hero.map(([l,v,c,t])=>
+  `<div class="bar ${c}"><div class="lab"><span>${l}</span><b>${t||v+"%"}</b></div><div class="tr"><div class="fill" style="width:${v}%"></div></div></div>`).join("");
+
+ const firms=[["A","power generation",30,1,9],["B","steel",25,4,20],["C","cement",20,8,18],["D","chemicals",20,3,13],["E","oil refining",15,6,12],["F","pulp and paper",10,2,0]];
+ document.getElementById("firms").innerHTML=firms.map(([f,s,e,c,q])=>
+  `<tr><td>${f}</td><td>${s}</td><td class="n">${e}</td><td class="n">€${c}</td><td class="n">${q}</td></tr>`).join("");
+
+ const tr=[
+  ["T1 Grandfathering","18, 15, 12, 12, 9, 6",840,"EU ETS Phases 1–2. Every firm starts short."],
+  ["T3 Inverted","30, 8, 4, 10, 5, 15",2195,"Cheapest abaters get the most permits. Largest gains from trade."],
+  ["T4 Concentrated","36, 8, 7, 7, 7, 7",1841,"The cheapest firm (power) gets 50%, making it a dominant seller (Hahn)."],
+  ["T5 Efficient (control)","9, 20, 18, 13, 12, 0",545,"No gains from trade. Do agents trade away an optimal allocation?"]
+ ];
+ const max=2195;
+ document.getElementById("treat-bars").innerHTML=tr.map(([n,,c])=>
+  `<div class="bar ${c===545?"ref":""}"><div class="lab"><span>${n}</span><b>€${c.toLocaleString("en-US")}</b></div><div class="tr"><div class="fill" style="width:${c/max*100}%"></div></div></div>`).join("")
+  +`<div class="bar hot"><div class="lab"><span>Least-cost minimum (C_min)</span><b>€545</b></div><div class="tr"><div class="fill" style="width:${545/max*100}%"></div></div></div>`;
+ document.getElementById("treat-table").innerHTML=tr.map(([n,a,c,p])=>
+  `<tr><td><b>${n}</b></td><td>${a}</td><td class="n">€${c.toLocaleString("en-US")}</td><td>${p}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>
