@@ -1,6 +1,6 @@
 # ECON 630 Final Project — Status & Decisions
 
-*Last updated: 2026-12-12*
+*Last updated: 2026-12-12 (full run complete)*
 
 ## 1. Research question
 
@@ -164,9 +164,24 @@ All 120 dry-run decisions were valid JSON with zero rejected orders.
    | Sonnet T4 concentrated | 99.1% | 33 | €26.50 |
 
    The Haiku T1 pattern from the dry runs repeated. Haiku in T4 sold slowly at high prices (the dominant seller kept the price far above €21–22).
-4. **Full run**, spread across days if the seat limits require it.
-5. **Analysis notebook** (`final-project.ipynb`), *built and running on the pilot data* (helpers in `analysis.py`): metrics, statistical tests and charts (efficiency by treatment with bot reference lines, price paths vs. p\*, final holdings vs. optimal, cost by firm).
-6. **Presentation:**
+4. ~~**Full run**~~ *Done (2026-12-12).* 44 sessions, 1,584 decisions, no failed decisions, about 30 minutes, $4.32 API-equivalent.
+
+   | Cell | n | Efficiency (95% bootstrap CI) | Cost above €545 |
+   |---|---|---|---|
+   | Haiku T1 grandfathering | 8 | 8.2% (0–25%); 7 of 8 sessions made no trades | €271 |
+   | Haiku T3 inverted | 8 | 93.5% (85–99%) | €108 |
+   | Haiku T4 concentrated | 8 | 79.3% (68–90%) | €269 |
+   | Haiku T5 efficient | 8 | n/a, no trades (correct) | €0 |
+   | Sonnet T1 grandfathering | 6 | 99.7% (99.3–100%) | €1 |
+   | Sonnet T4 concentrated | 6 | 99.6% (99.1–99.9%) | €6 |
+
+   - **H0 (Coase):** rejected for Haiku (Kruskal–Wallis p = 0.0002); not rejected for Sonnet (p = 0.49).
+   - **H1 (market power):** not supported as strategy. Haiku's T4 losses come from the dominant firm stopping once it held fewer permits than its own emissions.
+   - **H2 (anchoring):** supported for Haiku.
+   - **H3 (sophistication):** supported (Mann–Whitney p = 0.001 in T1, 0.016 in T4).
+   - Confidence intervals switched from t-based to percentile bootstrap, because t-intervals ran outside 0–100%.
+5. ~~**Analysis notebook**~~ *Done.* `final-project.ipynb` is executed on all 44 sessions, with conclusions in section 9; helpers are in `analysis.py`.
+6. **Presentation:** *drafted with final numbers* (`docs/slides.html`, published privately).
    1. Question and Coase
    2. Market design
    3. Exact benchmark

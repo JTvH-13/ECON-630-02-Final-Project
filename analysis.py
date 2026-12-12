@@ -179,16 +179,20 @@ def bot_reference(rounds: int = 6, n_sessions: int = 20) -> pd.DataFrame:
 # --------------------------------------------------------------------------
 
 
-def mean_ci(x, level: float = 0.95) -> tuple[float, float, float]:
-    """Mean and t-based confidence interval; (mean, nan, nan) when n < 2."""
+def mean_ci(x, level: float = 0.95, reps: int = 10_000, seed: int = 0) -> tuple[float, float, float]:
+    """Mean and percentile-bootstrap confidence interval. Bootstrap rather than
+    t-intervals: with small, skewed, bounded samples (efficiency lies in
+    [0, 1]) a t-interval can run outside the possible range."""
     x = np.asarray([v for v in x if v is not None and not pd.isna(v)], dtype=float)
     if len(x) == 0:
         return (np.nan, np.nan, np.nan)
     m = x.mean()
-    if len(x) < 2 or x.std(ddof=1) == 0:
-        return (m, m if len(x) >= 2 else np.nan, m if len(x) >= 2 else np.nan)
-    h = stats.t.ppf((1 + level) / 2, len(x) - 1) * x.std(ddof=1) / math.sqrt(len(x))
-    return (m, m - h, m + h)
+    if len(x) < 2:
+        return (m, np.nan, np.nan)
+    rng = np.random.default_rng(seed)
+    boots = rng.choice(x, size=(reps, len(x)), replace=True).mean(axis=1)
+    a = (1 - level) / 2
+    return (m, float(np.quantile(boots, a)), float(np.quantile(boots, 1 - a)))
 
 
 def summary_by_cell(df: pd.DataFrame) -> pd.DataFrame:
@@ -305,7 +309,7 @@ def fig_efficiency(df: pd.DataFrame, bots: pd.DataFrame):
                for m in MODEL_ORDER if m in set(df["model"].astype(str))]
     handles.append(plt.Line2D([], [], color=REF, linestyle=(0, (3, 2)), label="Zero-intelligence bots"))
     ax.legend(handles=handles, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3)
-    ax.set_title("Efficiency by starting allocation (dots = sessions, diamond = mean, bar = 95% CI)",
+    ax.set_title("Efficiency by starting allocation (dots = sessions, diamond = mean, bar = 95% bootstrap CI)",
                  loc="left", color=INK, fontsize=12)
     fig.tight_layout()
     return fig
@@ -330,7 +334,7 @@ def fig_dwl(df: pd.DataFrame):
     ax.set_ylabel("Cost above the €545 minimum (€)", color=INK)
     _style(ax)
     ax.legend(frameon=False)
-    ax.set_title("Deadweight loss by starting allocation (mean, 95% CI)", loc="left", color=INK, fontsize=12)
+    ax.set_title("Deadweight loss by starting allocation (mean, 95% bootstrap CI)", loc="left", color=INK, fontsize=12)
     fig.tight_layout()
     return fig
 

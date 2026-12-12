@@ -222,22 +222,23 @@ nav button:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
 
 <section class="slide" id="results"><div class="frame">
  <p class="kicker">Results <span class="flag" id="res-flag">Pilot data</span></p>
- <h2 id="res-title">Sonnet captures nearly all savings; Haiku depends on the allocation</h2>
+ <h2 id="res-title">Sonnet captures nearly all savings under any allocation; Haiku depends on it</h2>
  <div class="cols w">
   <div class="bars" id="res-bars"></div>
   <div>
-   <p id="res-read1"><b>Haiku</b> freezes when every firm starts short (T1) and only partly trades in T4, but reaches 99.6% when cheap firms start with surplus (T3).</p>
-   <p id="res-read2"><b>Sonnet</b> reaches about 99–100% under both allocations it faced.</p>
+   <p id="res-read1"><b>Haiku</b> depends on the allocation: 8% under grandfathering (7 of 8 sessions made no trades), 79% concentrated, 94% inverted. Kruskal–Wallis p = 0.0002.</p>
+   <p id="res-read2"><b>Sonnet</b> reaches 99.6–99.7% under both allocations it faced; no difference (p = 0.49).</p>
+   <p class="sub">Haiku vs. Sonnet: p = 0.001 (T1), p = 0.016 (T4), Mann–Whitney.</p>
    <div class="key"><span><i style="background:var(--haiku)"></i>Haiku 5.5</span><span><i style="background:var(--sonnet)"></i>Sonnet 5.5</span><span><i style="background:var(--soft);width:2px"></i>Random-bot floor</span></div>
   </div>
  </div>
- <div class="foot"><span id="res-foot">One session per cell; full run (44 sessions) with confidence intervals and tests to follow.</span></div>
+ <div class="foot"><span id="res-foot">Bars: mean efficiency with 95% bootstrap CI; n = 8 sessions (Haiku), 6 (Sonnet). Grey tick: random-bot floor. T5 control: no trades in all 8 Haiku sessions, as it should be.</span></div>
 </div></section>
 
 <section class="slide" id="prices"><div class="frame">
- <p class="kicker">Mechanism <span class="flag">Pilot data</span></p>
- <h2>Prices fall toward the competitive level, Haiku's more slowly</h2>
- <svg id="price-svg" role="img" aria-label="Clearing price by round for each pilot session, compared with the competitive price band" style="width:100%;flex:1;min-height:220px"></svg>
+ <p class="kicker">Mechanism</p>
+ <h2>Sonnet finds the competitive price by round 4; other paths are still falling at the end</h2>
+ <svg id="price-svg" role="img" aria-label="Mean clearing price by round for each model and treatment, compared with the competitive price band" style="width:100%;flex:1;min-height:220px"></svg>
  <div class="key" id="price-key"></div>
 </div></section>
 
@@ -254,20 +255,21 @@ nav button:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
    <blockquote class="s">“Selling up to 8 units where marginal abatement cost (1–8) is far below price ~47.”<cite>Sonnet, power firm, T4, round 3</cite></blockquote>
   </div>
  </div>
- <div class="foot"><span>Quotes are the agents' private notes, from the pilot sessions.</span></div>
+ <div class="foot"><span>Quotes are the agents' private notes from the first session of each cell; the same patterns recur across sessions.</span></div>
 </div></section>
 
 <section class="slide" id="answer"><div class="frame">
- <p class="kicker">So, does Coase hold? <span class="flag">Provisional</span></p>
+ <p class="kicker">So, does Coase hold?</p>
  <h2>For capable agents, yes. For simpler ones, the allocation decides</h2>
  <ul>
-  <li><b>H0 (Coase):</b> holds for Sonnet so far; rejected for Haiku, where efficiency ranges from 0% to 99.6% by allocation.</li>
-  <li><b>H1 (market power):</b> Haiku's dominant seller in T4 stopped selling early, but its notes point to the “I'm short” habit, not strategic withholding.</li>
-  <li><b>H2 (anchoring):</b> supported for Haiku: firms that start short won't sell, even when selling pays.</li>
-  <li><b>H3 (sophistication):</b> supported: the larger model behaves like the textbook market.</li>
+  <li><b>H0 (Coase):</b> holds for Sonnet (p = 0.49); rejected for Haiku, where efficiency runs from 8% to 94% by allocation (p = 0.0002).</li>
+  <li><b>H1 (market power):</b> not supported as strategy. Sonnet's dominant seller sold down to near-optimal holdings; Haiku's stopped once it held fewer permits than its own emissions.</li>
+  <li><b>H2 (anchoring):</b> supported for Haiku: 99% of its grandfathering decisions only bid, offering 6 permits for sale in 288 decisions.</li>
+  <li><b>H3 (sophistication):</b> supported: Haiku vs. Sonnet differ in both shared treatments (p = 0.001 and 0.016).</li>
+  <li><b>Who pays:</b> allocation still moves money, as Coase predicts. Sonnet's power firm ends up €21 ahead under grandfathering and €761 ahead when concentrated.</li>
  </ul>
  <p class="sub">Policy reading: if trading is delegated to AI agents, allocation rules can matter again unless the agents are capable enough.</p>
- <div class="foot"><span>To be confirmed with the full 44-session run and statistical tests.</span></div>
+ <div class="foot"><span>44 sessions, 1,584 agent decisions. Tests: Kruskal–Wallis within model, Mann–Whitney between models.</span></div>
 </div></section>
 
 <section class="slide" id="limits"><div class="frame">
@@ -306,18 +308,19 @@ nav button:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
 {
  // ---- Data: replace RESULTS with the full-run numbers when available ----
  const RESULTS = {
-  status: "pilot", // "pilot" or "final"
+  status: "final", // "pilot" or "final"
   cells: [
-   // model, treatment, efficiency (%), ci low, ci high, sessions
-   ["haiku","T1",0,null,null,1],["sonnet","T1",100,null,null,1],
-   ["haiku","T3",99.6,null,null,1],
-   ["haiku","T4",69.7,null,null,1],["sonnet","T4",99.1,null,null,1]
+   // model, treatment, efficiency (%), 95% bootstrap CI low, high, sessions
+   ["haiku","T1",8.2,0,25,8],["sonnet","T1",99.7,99.3,100,6],
+   ["haiku","T3",93.5,85,99,8],
+   ["haiku","T4",79.3,68,90,8],["sonnet","T4",99.6,99.1,99.9,6]
   ],
   prices: [
-   ["haiku","T3",[50,51,40,29,24,null]],
-   ["haiku","T4",[57,null,56,48,45.5,null]],
-   ["sonnet","T1",[33,27.5,24,22,null,null]],
-   ["sonnet","T4",[52,47,44,38.5,32,26.5]]
+   // mean clearing price by round across sessions (rounds with trades)
+   ["haiku","T3",[51.1,47.8,39.6,35.9,28,24.5]],
+   ["haiku","T4",[61.4,52.4,44.9,38.4,34.4,25.8]],
+   ["sonnet","T1",[36.7,29.8,24.5,22.2,22,21.9]],
+   ["sonnet","T4",[55.4,46.3,41.3,35.8,28.6,24.2]]
   ]
  };
  const ZI = {T1:10.4, T3:13.9, T4:10.2};
@@ -327,7 +330,7 @@ nav button:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
  const bar = (label, v, cls, txt, mark) =>
   `<div class="bar ${cls}"><div class="lab"><span>${label}</span><b>${txt ?? v + "%"}</b></div><div class="tr"><div class="fill" style="width:${Math.max(0, Math.min(100, v))}%"></div>${mark != null ? `<div class="mk" style="left:${mark}%"></div>` : ""}</div></div>`;
 
- $("data-tag").textContent = RESULTS.status === "pilot" ? "Pilot data, one session each" : "Full run";
+ $("data-tag").textContent = RESULTS.status === "pilot" ? "Pilot data, one session each" : "Full run: 44 sessions";
  $("title-bars").innerHTML = RESULTS.cells.filter(c => c[1] === "T1")
   .map(c => bar(MN[c[0]], c[2], c[0])).join("");
 
@@ -355,7 +358,7 @@ nav button:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
  function draw() {
   const W = svg.clientWidth, H = svg.clientHeight;
   if (!W || !H) return;
-  const L = 44, R = 130, T = 10, B = 28, lo = 15, hi = 60, n = 6;
+  const L = 44, R = 130, T = 10, B = 28, lo = 15, hi = 65, n = 6;
   const x = r => L + (r - 1) / (n - 1) * (W - L - R);
   const y = p => T + (hi - p) / (hi - lo) * (H - T - B);
   let s = `<rect x="${L}" y="${y(22)}" width="${W - L - R}" height="${y(21) - y(22)}" fill="var(--rule)"/>`;
@@ -372,7 +375,7 @@ nav button:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
   svg.innerHTML = s;
  }
  const ro = new ResizeObserver(draw); ro.observe(svg);
- $("price-key").innerHTML = `<span>Line style: solid T1 · dotted T3 · dashed T4. Rounds without trade are skipped.</span>`;
+ $("price-key").innerHTML = `<span>Mean clearing price by round across sessions. Line style: solid T1 · dotted T3 · dashed T4. Haiku T1 is omitted: only one session traded.</span>`;
 
  // ---- Navigation ----
  const deck = $("deck"), slides = [...deck.querySelectorAll(".slide")];

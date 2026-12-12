@@ -70,16 +70,16 @@ footer{font-size:14px;color:var(--soft)}
   <div>
    <p class="meta">ECON 630-02 · Computation for Economists · Final project status · 12 December 2026</p>
    <h1>Do LLM traders reach the Coase outcome in a permit market?</h1>
-   <p class="lede">Early runs suggest it depends on the model: a capable model gets close to the least-cost outcome, while a smaller one gets stuck in a way that depends on who starts with the permits.</p>
+   <p class="lede">It depends on the model. Across 44 sessions, Sonnet 5.5 captured 99.6–99.7% of possible savings under every allocation it faced; Haiku 5.5 ranged from 8% to 94% depending on who started with the permits.</p>
    <div class="verdict">
-    <p><b>Where we are:</b> the market, benchmark, test traders, LLM agents and experiment runner are built and tested (38 tests pass). The design is fixed at about 1,600 LLM calls.</p>
-    <p><b>Next:</b> the pilot ran cleanly; size the full run from the pilot's usage, then run the remaining 38 sessions.</p>
+    <p><b>Where we are:</b> the full experiment has run (44 sessions, 1,584 decisions, no failures, $4.32 API-equivalent). The notebook holds the tests and conclusions, and the slides are drafted with final numbers.</p>
+    <p><b>Next:</b> review the slides and conclusions, rehearse, and decide on any extensions.</p>
    </div>
   </div>
   <div class="panel" aria-label="Efficiency in dry runs and bot checks">
    <h3 style="margin-top:0">Share of possible savings captured</h3>
    <div class="bars" id="hero-bars"></div>
-   <p class="note">LLM rows are single 5-round test sessions: a preview, not results. Bot rows are from 10-round runs; the random-bot figure is the range of means across treatments.</p>
+   <p class="note">LLM rows: mean over 8 (Haiku) or 6 (Sonnet) six-round sessions. Random-bot figure: range of means across treatments over 6 rounds.</p>
   </div>
  </div>
 </header>
@@ -202,7 +202,7 @@ footer{font-size:14px;color:var(--soft)}
 </div></section>
 
 <section class="band" id="built"><div class="wrap">
- <h2>The engine works: truthful bots hit the optimum in every treatment</h2>
+ <h2>The engine works, and the full run is in</h2>
  <div class="grid2">
   <div>
    <div class="scroll"><table>
@@ -252,6 +252,19 @@ footer{font-size:14px;color:var(--soft)}
   </tbody>
  </table></div>
  <p class="note">216 calls, no failed decisions, no rejected orders. In T4 Haiku's dominant seller kept the price far above the competitive €21–22.</p>
+ <h3>Full run (44 sessions)</h3>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Cell</th><th class="n">Sessions</th><th class="n">Efficiency (95% bootstrap CI)</th><th class="n">Cost above €545</th><th>Note</th></tr></thead>
+  <tbody>
+   <tr><td>Haiku, T1 grandfathering</td><td class="n">8</td><td class="n">8.2% (0–25%)</td><td class="n">€271</td><td>7 of 8 sessions made no trades</td></tr>
+   <tr><td>Haiku, T3 inverted</td><td class="n">8</td><td class="n">93.5% (85–99%)</td><td class="n">€108</td><td>Cheap firms start with surplus</td></tr>
+   <tr><td>Haiku, T4 concentrated</td><td class="n">8</td><td class="n">79.3% (68–90%)</td><td class="n">€269</td><td>Dominant firm kept 24–28 permits in 5 of 8 sessions (optimal 9)</td></tr>
+   <tr><td>Haiku, T5 efficient</td><td class="n">8</td><td class="n">n/a</td><td class="n">€0</td><td>No trades, correctly</td></tr>
+   <tr><td>Sonnet, T1 grandfathering</td><td class="n">6</td><td class="n"><b>99.7%</b> (99.3–100%)</td><td class="n">€1</td><td>Price €22 by round 4</td></tr>
+   <tr><td>Sonnet, T4 concentrated</td><td class="n">6</td><td class="n"><b>99.6%</b> (99.1–99.9%)</td><td class="n">€6</td><td>Dominant firm sold down to 8–13 permits</td></tr>
+  </tbody>
+ </table></div>
+ <p class="note"><b>Tests.</b> Coase (allocation doesn't matter): rejected for Haiku (Kruskal–Wallis p = 0.0002), not rejected for Sonnet (p = 0.49). Haiku vs. Sonnet: p = 0.001 (T1), 0.016 (T4), Mann–Whitney. Market power (H1) is not supported as strategy; anchoring on a short position (H2) explains Haiku's losses.</p>
 </div></section>
 
 <section class="band" id="next"><div class="wrap">
@@ -260,9 +273,9 @@ footer{font-size:14px;color:var(--soft)}
   <li><span class="who">Julia</span><span><b>Check usage.</b> <i>Partly done:</i> <code>/usage</code> showed 6% of the current session window and 0% of the weekly limit after all setup and dry runs. The pilot will measure exactly how much one session uses. Still to ask the Enterprise admin: whether scripted <code>claude -p</code> use is allowed.</span></li>
   <li><span class="who">Claude</span><span><b>Build <code>run_experiment.py</code>:</b> <i>Done.</i> Runs the design a few sessions at a time, writes one file per session to <code>results/</code>, stops before a budget you set, resumes where it left off, and sets aside sessions with many failed decisions.</span></li>
   <li><span class="who">Both</span><span><b>Short pilot:</b> <i>Done.</i> One session per cell, 216 calls, no failures, $0.72 API-equivalent (about 13% of the full design). Results are in the pilot table above.</span></li>
-  <li><span class="who">Both</span><span><b>Full run</b>, spread across days if the seat limits require it.</span></li>
-  <li><span class="who">Both</span><span><b>Analysis notebook:</b> <i>Built and running on the pilot data.</i> Metrics, statistical tests and charts (efficiency by treatment with bot reference lines, price paths vs. p*, final holdings vs. optimal, cost by firm).</span></li>
-  <li><span class="who">Team</span><span><b>Presentation:</b> question and Coase → market design → exact benchmark → bot validation → LLM results by treatment and model → why (price paths, market power, agent quotes) → limits and future work → conclusion.</span></li>
+  <li><span class="who">Both</span><span><b>Full run:</b> <i>Done.</i> 44 sessions, 1,584 decisions, no failures, about 30 minutes, $4.32 API-equivalent.</span></li>
+  <li><span class="who">Both</span><span><b>Analysis notebook:</b> <i>Done, with conclusions.</i> Metrics, statistical tests and charts (efficiency by treatment with bot reference lines, price paths vs. p*, final holdings vs. optimal, cost by firm).</span></li>
+  <li><span class="who">Team</span><span><b>Presentation:</b> <i>Drafted with final numbers; review and rehearse.</i> Question and Coase → market design → exact benchmark → bot validation → LLM results by treatment and model → why (price paths, market power, agent quotes) → limits and future work → conclusion.</span></li>
  </ol>
 </div></section>
 
@@ -284,9 +297,11 @@ footer{font-size:14px;color:var(--soft)}
  const hero=[
   ["Truthful bots (all treatments)",100,"ref"],
   ["Sonnet 5.5 · grandfathering (T1)",99.7,"hot"],
-  ["Haiku 5.5 · concentrated (T4)",88,""],
-  ["Random bots (range of means)",25,"ref","17–25%"],
-  ["Haiku 5.5 · grandfathering (T1)",0,"hot"]
+  ["Sonnet 5.5 · concentrated (T4)",99.6,"hot"],
+  ["Haiku 5.5 · inverted (T3)",93.5,""],
+  ["Haiku 5.5 · concentrated (T4)",79.3,""],
+  ["Random bots (range of means)",14,"ref","10–14%"],
+  ["Haiku 5.5 · grandfathering (T1)",8.2,"hot"]
  ];
  document.getElementById("hero-bars").innerHTML=hero.map(([l,v,c,t])=>
   `<div class="bar ${c}"><div class="lab"><span>${l}</span><b>${t||v+"%"}</b></div><div class="tr"><div class="fill" style="width:${v}%"></div></div></div>`).join("");
