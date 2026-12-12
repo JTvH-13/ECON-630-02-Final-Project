@@ -123,7 +123,8 @@ The estimated cost is ≈5.5M tokens, ≈$5 at API prices, and about 40 minutes 
 | `market.py` | Firms, costs, exact benchmark, allocations, clearing, session runner with conservation checks, parallel decisions |
 | `bots.py` | No-trade, truthful, and zero-intelligence (Gode & Sunder) bots |
 | `llm_agent.py` | Prompts, ETS/neutral wording, clarifying sentence, structured decisions, Claude API / Claude Code / mock backends, logging |
-| `tests/` | 35 passing tests: hand-checked 2-firm example, greedy = LP, accounting identities, rejections, bots, agent prompts and mock sessions |
+| `run_experiment.py` | Runs the design with budget guard and resume; one JSON file per session in `results/` |
+| `tests/` | 38 passing tests: hand-checked 2-firm example, greedy = LP, accounting identities, rejections, bots, agent prompts, mock sessions and the runner |
 
 **Bot validation (10 rounds):**
 
@@ -150,12 +151,8 @@ All 120 dry-run decisions were valid JSON with zero rejected orders.
 ## 8. Next steps
 
 1. **Check usage** (you). *Partly done:* `/usage` showed 6% of the current session window and 0% of the weekly limit after all setup and dry runs. The pilot will measure exactly how much one session uses. Still to ask your Enterprise admin whether scripted `claude -p` use is allowed.
-2. **Build `run_experiment.py`** (Claude). Its job:
-   - run the design in section 5, a few sessions at a time
-   - write one log file per session to `results/`
-   - enforce a **budget** that stops cleanly at a limit you set
-   - **resume** where it left off
-3. **Short pilot:** one session per cell to confirm everything runs end to end.
+2. ~~**Build `run_experiment.py`**~~ *Done.* It runs the design a few sessions at a time, writes one JSON file per session to `results/`, stops before a USD budget is exceeded (`--budget`), resumes on re-run, and sets aside sessions with many failed decisions. 38 tests pass. Code is committed on the `experiment-build` branch.
+3. **Short pilot:** `python3 run_experiment.py --pilot` runs one session per cell (216 calls, about 15 minutes). Check `/usage` right before and after to size the full run.
 4. **Full run**, spread across days if the seat limits require it.
 5. **Analysis notebook** (`final-project.ipynb`): metrics, statistical tests and charts (efficiency by treatment with bot reference lines, price paths vs. p\*, final holdings vs. optimal, cost by firm).
 6. **Presentation:**

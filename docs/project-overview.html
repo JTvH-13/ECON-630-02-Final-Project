@@ -72,8 +72,8 @@ footer{font-size:14px;color:var(--soft)}
    <h1>Do LLM traders reach the Coase outcome in a permit market?</h1>
    <p class="lede">Early runs suggest it depends on the model: a capable model gets close to the least-cost outcome, while a smaller one gets stuck in a way that depends on who starts with the permits.</p>
    <div class="verdict">
-    <p><b>Where we are:</b> the market, benchmark, test traders and LLM agents are built and tested (35 tests pass). The design is fixed at about 1,600 LLM calls.</p>
-    <p><b>Next:</b> check the Claude Code seat's usage limits, then build the experiment runner, pilot it, and run the full design.</p>
+    <p><b>Where we are:</b> the market, benchmark, test traders, LLM agents and experiment runner are built and tested (38 tests pass). The design is fixed at about 1,600 LLM calls.</p>
+    <p><b>Next:</b> run the pilot (one session per cell) while watching usage, then run the full design.</p>
    </div>
   </div>
   <div class="panel" aria-label="Efficiency in dry runs and bot checks">
@@ -211,7 +211,8 @@ footer{font-size:14px;color:var(--soft)}
      <tr><td><code>market.py</code></td><td>Firms, costs, exact benchmark, allocations, clearing, session runner with conservation checks, parallel decisions</td></tr>
      <tr><td><code>bots.py</code></td><td>No-trade, truthful and zero-intelligence (Gode &amp; Sunder) bots</td></tr>
      <tr><td><code>llm_agent.py</code></td><td>Prompts, ETS/neutral wording, clarifying sentence, structured decisions, Claude API / Claude Code / mock backends, logging</td></tr>
-     <tr><td><code>tests/</code></td><td>35 passing tests: hand-checked 2-firm example, greedy = LP, accounting identities, rejections, bots, agent prompts and mock sessions</td></tr>
+     <tr><td><code>run_experiment.py</code></td><td>Runs the design with a budget guard and resume; one file per session in <code>results/</code></td></tr>
+     <tr><td><code>tests/</code></td><td>38 passing tests: hand-checked 2-firm example, greedy = LP, accounting identities, rejections, bots, agent prompts, mock sessions and the runner</td></tr>
     </tbody>
    </table></div>
   </div>
@@ -244,8 +245,8 @@ footer{font-size:14px;color:var(--soft)}
  <h2>Next: confirm usage, then build and run the experiment</h2>
  <ol class="steps">
   <li><span class="who">Julia</span><span><b>Check usage.</b> <i>Partly done:</i> <code>/usage</code> showed 6% of the current session window and 0% of the weekly limit after all setup and dry runs. The pilot will measure exactly how much one session uses. Still to ask the Enterprise admin: whether scripted <code>claude -p</code> use is allowed.</span></li>
-  <li><span class="who">Claude</span><span><b>Build <code>run_experiment.py</code>:</b> runs the design a few sessions at a time, writes one log file per session to <code>results/</code>, stops cleanly at a budget you set, and resumes where it left off.</span></li>
-  <li><span class="who">Both</span><span><b>Short pilot:</b> one session per cell to confirm everything runs end to end.</span></li>
+  <li><span class="who">Claude</span><span><b>Build <code>run_experiment.py</code>:</b> <i>Done.</i> Runs the design a few sessions at a time, writes one file per session to <code>results/</code>, stops before a budget you set, resumes where it left off, and sets aside sessions with many failed decisions.</span></li>
+  <li><span class="who">Both</span><span><b>Short pilot:</b> <code>python3 run_experiment.py --pilot</code> runs one session per cell (216 calls, about 15 minutes). Check <code>/usage</code> right before and after to size the full run.</span></li>
   <li><span class="who">Both</span><span><b>Full run</b>, spread across days if the seat limits require it.</span></li>
   <li><span class="who">Both</span><span><b>Analysis notebook:</b> metrics, statistical tests and charts (efficiency by treatment with bot reference lines, price paths vs. p*, final holdings vs. optimal, cost by firm).</span></li>
   <li><span class="who">Team</span><span><b>Presentation:</b> question and Coase → market design → exact benchmark → bot validation → LLM results by treatment and model → why (price paths, market power, agent quotes) → limits and future work → conclusion.</span></li>
