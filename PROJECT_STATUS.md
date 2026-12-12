@@ -152,9 +152,20 @@ All 120 dry-run decisions were valid JSON with zero rejected orders.
 
 1. **Check usage** (you). *Partly done:* `/usage` showed 6% of the current session window and 0% of the weekly limit after all setup and dry runs. The pilot will measure exactly how much one session uses. Still to ask your Enterprise admin whether scripted `claude -p` use is allowed.
 2. ~~**Build `run_experiment.py`**~~ *Done.* It runs the design a few sessions at a time, writes one JSON file per session to `results/`, stops before a USD budget is exceeded (`--budget`), resumes on re-run, and sets aside sessions with many failed decisions. 38 tests pass. Code is committed on the `experiment-build` branch.
-3. **Short pilot:** `python3 run_experiment.py --pilot` runs one session per cell (216 calls, about 15 minutes). Check `/usage` right before and after to size the full run.
+3. ~~**Short pilot**~~ *Done (2026-12-12).* One session per cell, 216 calls, no failed decisions or rejected orders, $0.72 API-equivalent (about 13% of the full design).
+
+   | Cell | Efficiency | Trades | Final price |
+   |---|---|---|---|
+   | Haiku T1 grandfathering | 0% | 0 | — |
+   | Haiku T3 inverted | 99.6% | 34 | €24 |
+   | Haiku T4 concentrated | 69.7% | 15 | €45.50 |
+   | Haiku T5 efficient | n/a (no trades, correct) | 0 | — |
+   | Sonnet T1 grandfathering | 100% | 18 | €22 |
+   | Sonnet T4 concentrated | 99.1% | 33 | €26.50 |
+
+   The Haiku T1 pattern from the dry runs repeated. Haiku in T4 sold slowly at high prices (the dominant seller kept the price far above €21–22).
 4. **Full run**, spread across days if the seat limits require it.
-5. **Analysis notebook** (`final-project.ipynb`): metrics, statistical tests and charts (efficiency by treatment with bot reference lines, price paths vs. p\*, final holdings vs. optimal, cost by firm).
+5. **Analysis notebook** (`final-project.ipynb`), *built and running on the pilot data* (helpers in `analysis.py`): metrics, statistical tests and charts (efficiency by treatment with bot reference lines, price paths vs. p\*, final holdings vs. optimal, cost by firm).
 6. **Presentation:**
    1. Question and Coase
    2. Market design
