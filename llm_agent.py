@@ -29,6 +29,8 @@ from pydantic import BaseModel, Field, ValidationError
 from market import Order, TraderView
 
 DEFAULT_MODEL = "claude-haiku-5-5"
+# USD per million (input, output) tokens, for API-equivalent cost tracking.
+API_PRICES_PER_MTOK = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00)}
 MAX_STEPS_PER_SIDE = 3
 
 # --------------------------------------------------------------------------
@@ -183,6 +185,9 @@ class AnthropicBackend:
             "input_tokens": resp.usage.input_tokens,
             "output_tokens": resp.usage.output_tokens,
         }
+        price_in, price_out = API_PRICES_PER_MTOK.get(self.model, (0.0, 0.0))
+        meta["total_cost_usd"] = (resp.usage.input_tokens * price_in
+                                  + resp.usage.output_tokens * price_out) / 1e6
         raw = "".join(b.text for b in resp.content if b.type == "text")
         if resp.stop_reason == "refusal":
             return BackendReply(None, raw, "refusal", meta)
