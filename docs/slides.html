@@ -297,7 +297,7 @@ nav button:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
  <p class="sub">Code, data and analysis notebook: project repository (branch experiment-build).</p>
 </div></section>
 
-<!-- ================= M's part (added by M): slides 2, 4 and 6 of the 7-slide talk ================= -->
+<!-- ================= Talk slides, in presenting order: M and J alternate (outline slides 2–7) ================= -->
 
 <section class="slide" id="m-background"><div class="frame">
  <p class="kicker">Background <span class="flag">M</span></p>
@@ -319,7 +319,35 @@ nav button:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
    </ul>
   </div>
  </div>
- <div class="foot"><span>Coase (1960) · Montgomery (1972) · Hahn (1984) · Mazur (2025)</span><span>M · 1:15</span></div>
+ <div class="foot"><span>Coase (1960) · Montgomery (1972) · Hahn (1984) · Mazur (2025)</span><span>M</span></div>
+</div></section>
+
+<style>[id^=m-] .frame,[id^=j-] .frame{overflow-y:auto}</style>
+<section class="slide" id="j-design"><div class="frame">
+ <p class="kicker">How we built it <span class="flag">J</span></p>
+ <h2>One variable changes: who starts with the permits</h2>
+ <div class="fig">
+  <div><b class="big">6 firms</b><span>EU ETS sectors, abatement cost slopes €1–8</span></div>
+  <div><b class="big">72 / 120</b><span>permits for 120 t of emissions: a 40% cut</span></div>
+  <div><b class="big">€545</b><span>exact least-cost total to score against</span></div>
+ </div>
+ <div class="cols">
+  <ul>
+   <li><b>Market:</b> sealed-bid orders, one clearing price per round, 6 rounds, no chat</li>
+   <li><b>Agents:</b> Claude Haiku 5.5 and Sonnet 5.5, told only their own costs and the rules; never told about Coase</li>
+   <li><b>Check:</b> truthful bots reach 100%, so the market works</li>
+  </ul>
+  <div class="scroll"><table>
+   <thead><tr><th>Treatment</th><th>Permits A–F</th></tr></thead>
+   <tbody>
+    <tr><td>T1 Grandfathering</td><td>18 · 15 · 12 · 12 · 9 · 6</td></tr>
+    <tr><td>T3 Inverted</td><td>30 · 8 · 4 · 10 · 5 · 15</td></tr>
+    <tr><td>T4 Concentrated</td><td>36 · 8 · 7 · 7 · 7 · 7</td></tr>
+    <tr><td>T5 Efficient (control)</td><td>9 · 20 · 18 · 13 · 12 · 0</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+ <div class="foot"><span>Efficiency = share of the possible savings from trading that the market captured. 44 sessions, 1,584 agent decisions.</span><span>J</span></div>
 </div></section>
 
 <style>#m-results .bars{gap:max(3px,.45cqw)}#m-results .bar .tr{height:max(10px,1.6cqw)}#m-results .grp{margin-top:2px}#m-results .frame{overflow-y:auto}</style>
@@ -337,7 +365,25 @@ nav button:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
    <p class="sub" style="font-size:max(13px,1.3cqw);margin:4px 0 0">Sonnet reaches €21–22 by round 4; Haiku is still falling at round 6.</p>
   </div>
  </div>
- <div class="foot"><span>Mean efficiency (95% bootstrap CI). Allocation effect: Haiku p = 0.0002, Sonnet p = 0.49 (Kruskal–Wallis within each model).</span><span>M · 1:45</span></div>
+ <div class="foot"><span>Mean efficiency (95% bootstrap CI). Allocation effect: Haiku p = 0.0002, Sonnet p = 0.49 (Kruskal–Wallis within each model).</span><span>M</span></div>
+</div></section>
+
+<section class="slide" id="j-agents"><div class="frame">
+ <p class="kicker">Discussion: the agents <span class="flag">J</span></p>
+ <h2>Haiku reasons from its own position; Sonnet reads the market</h2>
+ <div class="cols">
+  <div>
+   <blockquote class="h">“Short 12 permits … no sells since I'm a net buyer.”<cite>Haiku, power firm (cheapest abater), T1, round 1</cite></blockquote>
+   <blockquote class="h">“Short 2 permits … selling is never profitable.”<cite>Haiku, power firm, T4, round 3, with trades at €57 and its next permit costing €3 to replace</cite></blockquote>
+   <blockquote class="s">“Selling up to 8 units where marginal abatement cost (1–8) is far below price ~47.”<cite>Sonnet, power firm, T4, round 3</cite></blockquote>
+  </div>
+  <ul>
+   <li><b>Anchoring, not arithmetic:</b> Haiku had the cost table, but 99% of its grandfathering decisions only bid</li>
+   <li><b>Prompting:</b> one rules line says any firm can buy or sell; it didn't change Haiku's behavior in dry runs</li>
+   <li><b>Agent choices:</b> low effort setting, no chat, and the prompt never names Coase</li>
+  </ul>
+ </div>
+ <div class="foot"><span>Quotes are the agents' private notes from the first session of each cell.</span><span>J</span></div>
 </div></section>
 
 <section class="slide" id="m-context"><div class="frame">
@@ -355,7 +401,28 @@ nav button:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
    <p class="sub" style="font-size:max(13px,1.3cqw);margin-top:8px">Same efficient outcome both times (≈99.6%), very different winners.</p>
   </div>
  </div>
- <div class="foot"><span><b>Policy reading:</b> if trading is delegated to AI agents, the allocation rule can matter again, unless the agents are capable enough.</span><span>M · 1:00</span></div>
+ <p style="margin-top:auto"><b>Policy reading:</b> if trading is delegated to AI agents, the allocation rule can matter again, unless the agents are capable enough.</p>
+ <div class="foot" style="margin-top:0"><span></span><span>M</span></div>
+</div></section>
+
+<section class="slide" id="j-limits"><div class="frame">
+ <p class="kicker">Limitations <span class="flag">J</span></p>
+ <h2>Clear direction, setup-specific numbers</h2>
+ <div class="cols">
+  <ul>
+   <li>Two models, one prompt wording, low effort setting</li>
+   <li>Sonnet ran only two allocations (T1, T4)</li>
+   <li>6–8 sessions per cell; 6 rounds each, and Haiku's prices were still falling</li>
+   <li>One stylized market: linear costs, no banking, no uncertainty</li>
+  </ul>
+  <ul>
+   <li><b>Next:</b> a chat channel, to test collusion as in Mazur (2025)</li>
+   <li>Auction allocation (EU ETS Phase 3 onward)</li>
+   <li>Neutral “tokens” wording vs. emissions wording</li>
+   <li>More models, rounds and sessions</li>
+  </ul>
+ </div>
+ <div class="foot"><span>Code, data and analysis notebook in the project repository.</span><span>J</span></div>
 </div></section>
 
 </div>
