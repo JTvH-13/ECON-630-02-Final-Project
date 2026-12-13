@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do AI traders obey Coase? (7-slide talk)</title>
+<meta name="claude:search" content="A seven-slide class presentation on whether LLM trading agents reach the Coase outcome in a simulated EU ETS-style emissions permit market. Covers background, design choices, results, two discussion slides and limitations, with presenter labels, timing and speaker notes. Horizontal slides with previous and next buttons in a ruled, newspaper-like style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#111,#eeeae4);--soft:light-dark(#55504a,#b4ada4);--panel:light-dark(#fff,#221f1c);--rule:light-dark(#cfcac2,#3a3531);--brick:light-dark(#c8371e,#ff6a4d);--track:light-dark(#efece7,#2c2825);--haiku:light-dark(#257de0,#338ced);--sonnet:light-dark(#f47230,#e76624)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+#deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:clamp(12px,3vw,32px)}
+.frame{width:min(100%,calc((100vh - 110px)*16/9),1240px);aspect-ratio:16/9;background:var(--panel);border:1px solid var(--rule);padding:clamp(16px,3.2vw,44px);display:flex;flex-direction:column;overflow-y:auto;container-type:inline-size;position:relative}
+body.notes-on .frame{width:min(100%,calc((100vh - 290px)*16/9),1240px)}
+@media(max-width:700px){.frame,body.notes-on .frame{aspect-ratio:auto;min-height:100%;overflow:auto}}
+.kicker{max-width:none;font-size:max(11px,1.5cqw);color:var(--brick);font-weight:700;margin:0 0 .6em;display:flex;justify-content:space-between;gap:12px}
+.who{color:var(--soft);font-weight:500}
+h1{font-size:clamp(24px,5.2cqw,60px);line-height:1.05;margin:0 0 .4em;max-width:18ch}
+h2{font-size:clamp(19px,3.4cqw,42px);line-height:1.08;margin:0 0 .6em;max-width:34ch}
+p,li{font-size:max(12px,1.7cqw);max-width:62ch}
+.roomy li{font-size:max(13px,2cqw);margin:.5em 0}
+p{margin:0 0 .6em}
+ul{padding-left:1.1em;margin:.2em 0}li{margin:.25em 0}
+.sub{color:var(--soft);font-size:max(12px,1.9cqw)}
+.foot{margin-top:auto;font-size:max(11px,1.2cqw);color:var(--soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:10px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3cqw,40px);flex:1 0 auto}
+.cols.w{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+@media(max-width:700px){.cols,.cols.w{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(26px,4.4cqw,56px);font-weight:700;line-height:1}
+.fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:.2em 0 .8em}
+.fig div{border-top:3px solid var(--ink);padding-top:8px}
+.fig span{display:block;color:var(--soft);font-size:max(13px,1.3cqw)}
+.bars{display:grid;gap:max(4px,.5cqw);align-content:start}
+.bar .lab{display:flex;justify-content:space-between;gap:10px;font-size:max(13px,1.4cqw);margin-bottom:3px}
+.bar .tr{height:max(14px,1.9cqw);background:var(--track);position:relative}
+.bar .fill{height:100%}
+.bar .mk{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--soft)}
+.haiku .fill{background:var(--haiku)}.sonnet .fill{background:var(--sonnet)}.ink .fill{background:var(--ink)}.ref .fill{background:var(--soft)}.hot .fill{background:var(--brick)}
+.grp{font-weight:700;font-size:max(14px,1.5cqw);margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:max(13px,1.35cqw);font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.3em .5em;border-bottom:1px solid var(--rule);vertical-align:top}
+th{border-bottom:2px solid var(--ink)}
+.scroll{overflow-x:auto}
+blockquote{margin:0 0 .7em;padding-left:12px;border-left:3px solid var(--rule);font-size:max(14px,1.5cqw);max-width:none}
+blockquote cite{display:block;color:var(--soft);font-style:normal;font-size:max(13px,1.2cqw);margin-top:2px}
+blockquote.h{border-color:var(--haiku)}blockquote.s{border-color:var(--sonnet)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:max(13px,1.3cqw);color:var(--soft);margin-top:6px}
+.key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.box{background:var(--track);padding:12px 14px}
+.box b{color:var(--brick)}
+svg text{fill:var(--soft);font-size:12px;font-family:inherit}
+.notes{display:none;width:min(100%,1240px);max-height:170px;overflow:auto;background:var(--panel);border:1px dashed var(--rule);padding:10px 14px;font-size:15px;color:var(--soft)}
+.notes b{color:var(--ink)}
+.notes p{font-size:15px;max-width:none;margin:0 0 .4em}
+body.notes-on .notes{display:block}
+nav{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 16px;border-top:1px solid var(--rule);background:var(--bg)}
+nav button{font:inherit;font-size:16px;min-width:44px;min-height:44px;padding:0 16px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);cursor:pointer}
+nav button:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+#count{min-width:5em;text-align:center;color:var(--soft);font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){#deck{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="deck" tabindex="0" aria-label="Slides">
+
+<!-- ============ SLIDE 1 · Welcome (both) ============ -->
+<section class="slide" id="welcome"><div class="frame">
+ <p class="kicker"><span>ECON 630-02 · Final project</span><span class="who">M &amp; J · 0:20</span></p>
+ <h1>Do AI traders obey Coase?</h1>
+ <p class="sub">We let AI agents trade emissions permits in a simulated EU ETS-style market, and asked whether who starts with the permits changes the outcome.</p>
+ <div class="bars" style="margin-top:auto;max-width:640px" id="title-bars"></div>
+ <div class="foot"><span>Share of possible savings captured, grandfathered allocation · 44 sessions</span><span>Presenters: M and J</span></div>
+</div>
+<aside class="notes"><p><b>Notes (0:20):</b> Introduce yourselves. One sentence: "We gave AI agents pollution permits and let them trade, to see whether the Coase theorem holds when the traders are LLMs." Hand to M.</p></aside>
+</section>
+
+<!-- ============ SLIDE 2 · M · Background ============ -->
+<section class="slide" id="background"><div class="frame">
+ <p class="kicker"><span>Background</span><span class="who">M · 1:15</span></p>
+ <h2>Coase: the starting allocation decides who pays, not what it costs</h2>
+ <div class="cols">
+  <ul class="roomy">
+   <li><b>Coase (1960):</b> tradable rights flow to whoever values them most</li>
+   <li><b>Montgomery (1972):</b> any split of a permit cap → same least-cost outcome</li>
+   <li><b>Hahn (1984):</b> unless one firm has market power</li>
+   <li><b>EU ETS:</b> early phases gave permits out free (grandfathering)</li>
+  </ul>
+  <div>
+   <div class="box" style="margin-bottom:12px"><b>Our question</b><br>Does Coase still hold when AI agents do the trading?</div>
+   <p class="grp">What could break it</p>
+   <ul>
+    <li><b>H1</b> Market power</li>
+    <li><b>H2</b> Anchoring on starting position</li>
+    <li><b>H3</b> Agent capability</li>
+   </ul>
+  </div>
+ </div>
+ <div class="foot"><span>Coase (1960) · Montgomery (1972) · Hahn (1984) · Mazur (2025)</span></div>
+</div>
+<aside class="notes">
+ <p><b>Script (about 1:15):</b> "The Coase theorem says that if rights can be traded and trading is cheap, they end up with whoever values them most, no matter who starts with them. Montgomery applied this to pollution permits: set a cap, hand out the permits however you like, and trading gets you to the least-cost way of meeting it. The starting allocation only decides who pays whom."</p>
+ <p>"This isn't just theory. The EU's Emissions Trading System gave most permits away for free in its first phases, based on past emissions. Hahn pointed out the exception: if one firm holds a lot of permits, it can use market power, and then the allocation matters."</p>
+ <p>"Trading is increasingly done by software, so we asked: does Coase still hold when the traders are AI agents? Our null, H0, is that Coase holds: same efficiency under every allocation. We test it against three ways it could fail: market power (Hahn), anchoring on your starting position, and the agent simply not being capable enough." Hand to J for design.</p>
+</aside>
+</section>
+
+<!-- ============ SLIDE 3 · J · Design ============ -->
+<section class="slide" id="design"><div class="frame">
+ <p class="kicker"><span>How we built it</span><span class="who">J · 1:30</span></p>
+ <h2>One variable changes: who starts with the permits</h2>
+ <div class="fig">
+  <div><b class="big">6 firms</b><span>EU ETS sectors, different abatement costs (€1–8 per tonne slope)</span></div>
+  <div><b class="big">72 / 120</b><span>permits for 120 t of emissions: a 40% cut</span></div>
+  <div><b class="big">€545</b><span>exact least-cost total, so every market gets a score</span></div>
+ </div>
+ <div class="cols">
+  <ul>
+   <li><b>Market:</b> sealed-bid orders, one clearing price per round, 6 rounds, no chat</li>
+   <li><b>Agents:</b> Claude Haiku 5.5 and Sonnet 5.5, told only their own costs and the rules; the prompt never mentions Coase or efficiency</li>
+   <li><b>Check:</b> truthful bots reach 100%, so the market itself works</li>
+  </ul>
+  <div class="scroll"><table>
+   <thead><tr><th>Treatment</th><th>Permits A–F</th></tr></thead>
+   <tbody>
+    <tr><td>T1 Grandfathering</td><td>18 · 15 · 12 · 12 · 9 · 6</td></tr>
+    <tr><td>T3 Inverted</td><td>30 · 8 · 4 · 10 · 5 · 15</td></tr>
+    <tr><td>T4 Concentrated</td><td>36 · 8 · 7 · 7 · 7 · 7</td></tr>
+    <tr><td>T5 Efficient (control)</td><td>9 · 20 · 18 · 13 · 12 · 0</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+ <div class="foot"><span>Efficiency = share of the possible savings from trading that the market captured. 44 sessions, 1,584 agent decisions.</span><span>Draft for J to edit</span></div>
+</div>
+<aside class="notes"><p><b>For J (about 1:30):</b> Talking points are in <b>presentation-guide.ipynb</b>, section 3 (design choices table). Key line: "Everything is fixed except who starts with the permits, and we know the right answer exactly, so we can score each market as a percentage of the possible savings it captured." Hand to M for results.</p></aside>
+</section>
+
+<!-- ============ SLIDE 4 · M · Results ============ -->
+<section class="slide" id="results"><div class="frame">
+ <p class="kicker"><span>Results</span><span class="who">M · 1:45</span></p>
+ <h2>Sonnet reaches the Coase outcome under any allocation; Haiku doesn't</h2>
+ <div class="cols w">
+  <div>
+   <div class="bars" id="res-bars"></div>
+   <div class="key"><span><i style="background:var(--haiku)"></i>Haiku 5.5</span><span><i style="background:var(--sonnet)"></i>Sonnet 5.5</span><span><i style="background:var(--soft);width:2px"></i>Random-bot floor</span></div>
+  </div>
+  <div style="display:flex;flex-direction:column;min-height:0">
+   <p class="grp" style="margin:4px 0">Mean clearing price by round</p>
+   <svg id="price-svg" role="img" aria-label="Mean clearing price by round for each model and treatment, falling toward the competitive price band of 21 to 22 euros" style="width:100%;flex:1;min-height:180px"></svg>
+   <p class="sub" style="font-size:max(13px,1.3cqw);margin:4px 0 0">Sonnet reaches €21–22 by round 4; Haiku is still falling at round 6.</p>
+  </div>
+ </div>
+ <div class="foot"><span>Mean efficiency (95% bootstrap CI). Allocation effect: Haiku p = 0.0002, Sonnet p = 0.49 (Kruskal–Wallis within each model).</span></div>
+</div>
+<aside class="notes">
+ <p><b>Script (about 1:45):</b> "Here's what we found. Each bar is the share of the possible savings the market captured; 100% is the Coase outcome."</p>
+ <p>"Sonnet, the larger model, gets 99.7% under grandfathering and 99.6% under the concentrated allocation. That's essentially the optimum, and there's no difference between the two: p = 0.49. So for Sonnet, Coase holds."</p>
+ <p>"Haiku is a different story. Under grandfathering it captures only 8%: in 7 of 8 markets, nobody traded at all. Concentrated gets 79%, inverted 94%. The allocation clearly matters for Haiku: p = 0.0002."</p>
+ <p>"On the right: prices. Sonnet's price falls to the competitive level, around €21–22, by round 4. Haiku's prices are trending down too, but they're still above it when the session ends, so it's moving in the right direction, just more slowly." Hand to J.</p>
+ <p><b>If asked:</b> Haiku vs. Sonnet differ in both shared treatments (Mann–Whitney p = 0.001 in T1, 0.016 in T4). In the T5 control, no Haiku session traded, which is correct.</p>
+</aside>
+</section>
+
+<!-- ============ SLIDE 5 · J · Discussion: prompting & agents ============ -->
+<section class="slide" id="agents"><div class="frame">
+ <p class="kicker"><span>Discussion: the agents</span><span class="who">J · 1:10</span></p>
+ <h2>Haiku reasons from its own position; Sonnet reads the market</h2>
+ <div class="cols">
+  <div>
+   <blockquote class="h">“Short 12 permits … no sells since I'm a net buyer.”<cite>Haiku, power firm (cheapest abater), T1, round 1</cite></blockquote>
+   <blockquote class="h">“Short 2 permits … selling is never profitable.”<cite>Haiku, power firm, T4, round 3, with trades at €57 and its next permit costing €3 to replace</cite></blockquote>
+   <blockquote class="s">“Selling up to 8 units where marginal abatement cost (1–8) is far below price ~47.”<cite>Sonnet, power firm, T4, round 3</cite></blockquote>
+  </div>
+  <ul>
+   <li><b>Anchoring, not arithmetic:</b> Haiku had the cost table, but 99% of its grandfathering decisions only bid</li>
+   <li><b>Prompting:</b> one rules line says any firm can buy or sell; it didn't change Haiku's behavior in dry runs</li>
+   <li><b>Agent choices:</b> low effort setting, no chat, and the prompt never names Coase, so agents can't recite the answer</li>
+  </ul>
+ </div>
+ <div class="foot"><span>Quotes are the agents' private notes from the first session of each cell.</span><span>Draft for J to edit</span></div>
+</div>
+<aside class="notes"><p><b>For J (about 1:10):</b> See <b>presentation-guide.ipynb</b>, sections 4 and 6 (anticipated questions: "Isn't Haiku just bad at arithmetic?" and "Why not tell the agents they can sell while short?"). Hand to M.</p></aside>
+</section>
+
+<!-- ============ SLIDE 6 · M · Discussion: context ============ -->
+<section class="slide" id="context"><div class="frame">
+ <p class="kicker"><span>Discussion: what it means</span><span class="who">M · 1:00</span></p>
+ <h2>Allocation still decides who pays, and with simpler agents it can decide total cost again</h2>
+ <div class="cols w">
+  <div>
+   <ul>
+    <li><b>Coase's “who pays” holds:</b> trading moves money between firms, depending on where they start</li>
+    <li><b>Market power (Hahn) didn't appear as strategy:</b> Sonnet's dominant seller sold down to near-optimal holdings; Haiku's stopped once it felt “short”, not to hold prices up</li>
+    <li><b>EU ETS link:</b> grandfathering was the allocation that defeated Haiku. 7 of 8 markets never traded</li>
+   </ul>
+   <div class="box" style="margin-top:10px"><b>Policy reading</b><br>If permit trading is delegated to AI agents, the allocation rule can matter again, unless the agents are capable enough.</div>
+  </div>
+  <div>
+   <p class="grp" style="margin-top:0">Sonnet's power firm: how far ahead it ends up</p>
+   <div class="bars" id="pay-bars"></div>
+   <p class="sub" style="font-size:max(13px,1.3cqw);margin-top:8px">Same efficient outcome both times (≈99.6%), very different winners. That's Coase's distribution point.</p>
+  </div>
+ </div>
+</div>
+<aside class="notes">
+ <p><b>Script (about 1:00):</b> "What does this mean beyond our lab market? First, the part of Coase about who pays still shows up. Sonnet's power firm reaches the same efficient outcome in both allocations, but it ends up €21 ahead under grandfathering and €761 ahead when it starts with half the permits."</p>
+ <p>"Second, Hahn's market-power worry didn't appear as strategy: the dominant firm didn't hold back to push prices up. Haiku's firm stopped selling because it thought of itself as short."</p>
+ <p>"And the allocation that broke Haiku was grandfathering, the one the EU actually used. So if firms hand trading to AI agents, allocation can matter for efficiency again unless the agents are good enough." Hand to J for limitations.</p>
+</aside>
+</section>
+
+<!-- ============ SLIDE 7 · J · Limitations ============ -->
+<section class="slide" id="limits"><div class="frame">
+ <p class="kicker"><span>Limitations</span><span class="who">J · 0:40</span></p>
+ <h2>Clear direction, setup-specific numbers</h2>
+ <div class="cols">
+  <ul>
+   <li>Two models, one prompt wording, low effort setting</li>
+   <li>Sonnet ran only two allocations (T1, T4)</li>
+   <li>6–8 sessions per cell; 6 rounds each, and Haiku's prices were still falling</li>
+   <li>One stylized market: linear costs, no banking, no uncertainty</li>
+  </ul>
+  <ul>
+   <li><b>Next:</b> a chat channel, to test collusion as in Mazur (2025)</li>
+   <li>Auction allocation (EU ETS Phase 3 onward)</li>
+   <li>Neutral “tokens” wording vs. emissions wording</li>
+   <li>More models, rounds and sessions</li>
+  </ul>
+ </div>
+ <h2 style="margin:auto 0 0">Questions?</h2>
+ <div class="foot"><span>Code, data and analysis notebook in the project repository.</span><span>Draft for J to edit</span></div>
+</div>
+<aside class="notes"><p><b>For J (about 0:40):</b> See <b>presentation-guide.ipynb</b>, section 5. Say: "One stylized market, two models, short sessions. The direction of the result is clear; the exact percentages are specific to this setup."</p></aside>
+</section>
+
+</div>
+<nav aria-label="Slide controls">
+ <button id="prev" type="button" aria-label="Previous slide">←</button>
+ <span id="count" aria-live="polite">1 / 1</span>
+ <button id="next" type="button" aria-label="Next slide">→</button>
+ <button id="notes-btn" type="button" aria-pressed="false" title="Toggle speaker notes (N)">Notes</button>
+</nav>
+
+<script>
+{
+ // ---- Data (from PROJECT_STATUS.md / final-project.ipynb, full run) ----
+ const CELLS = [
+  // model, treatment, efficiency %, CI low, CI high, sessions
+  ["haiku","T1",8.2,0,25,8],["sonnet","T1",99.7,99.3,100,6],
+  ["haiku","T3",93.5,85,99,8],
+  ["haiku","T4",79.3,68,90,8],["sonnet","T4",99.6,99.1,99.9,6]
+ ];
+ const PRICES = [
+  ["haiku","T3",[51.1,47.8,39.6,35.9,28,24.5]],
+  ["haiku","T4",[61.4,52.4,44.9,38.4,34.4,25.8]],
+  ["sonnet","T1",[36.7,29.8,24.5,22.2,22,21.9]],
+  ["sonnet","T4",[55.4,46.3,41.3,35.8,28.6,24.2]]
+ ];
+ const ZI = {T1:10.4, T3:13.9, T4:10.2};
+ const TN = {T1:"T1 Grandfathering", T3:"T3 Inverted", T4:"T4 Concentrated"};
+ const MN = {haiku:"Haiku 5.5", sonnet:"Sonnet 5.5"};
+ const $ = id => document.getElementById(id);
+ const bar = (label, v, cls, txt, mark) =>
+  `<div class="bar ${cls}"><div class="lab"><span>${label}</span><b>${txt ?? v + "%"}</b></div><div class="tr"><div class="fill" style="width:${Math.max(0, Math.min(100, v))}%"></div>${mark != null ? `<div class="mk" style="left:${mark}%"></div>` : ""}</div></div>`;
+
+ $("title-bars").innerHTML = CELLS.filter(c => c[1] === "T1").map(c => bar(MN[c[0]], c[2], c[0])).join("");
+
+ $("res-bars").innerHTML = ["T1","T3","T4"].map(t =>
+  `<div class="grp">${TN[t]}</div>` + CELLS.filter(c => c[1] === t).map(c =>
+   bar(`${MN[c[0]]}, n=${c[5]}`, c[2], c[0], `${c[2]}% (${c[3]}–${c[4]})`, ZI[t])).join("")).join("");
+
+ $("pay-bars").innerHTML = [["T1 Grandfathering",21],["T4 Concentrated",761]]
+  .map(([n, v]) => bar(n, v / 761 * 100, "sonnet", `+€${v}`)).join("");
+
+ // ---- Price chart ----
+ const svg = $("price-svg");
+ const col = m => getComputedStyle(document.documentElement).getPropertyValue(m === "haiku" ? "--haiku" : "--sonnet").trim();
+ const dash = {T1:"", T3:"2 4", T4:"8 4"};
+ function draw() {
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const L = 36, R = 82, T = 8, B = 22, lo = 15, hi = 65, n = 6;
+  const x = r => L + (r - 1) / (n - 1) * (W - L - R);
+  const y = p => T + (hi - p) / (hi - lo) * (H - T - B);
+  let s = `<rect x="${L}" y="${y(22)}" width="${W - L - R}" height="${y(21) - y(22)}" fill="var(--rule)"/>`;
+  s += `<text x="${L + 4}" y="${y(21) + 14}">competitive €21–22</text>`;
+  for (const p of [20,30,40,50,60]) s += `<line x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}" stroke="var(--rule)" stroke-width="0.6"/><text x="${L - 5}" y="${y(p) + 4}" text-anchor="end">€${p}</text>`;
+  for (let r = 1; r <= n; r++) s += `<text x="${x(r)}" y="${H - 5}" text-anchor="middle">R${r}</text>`;
+  const ends = [];
+  for (const [m, t, ps] of PRICES) {
+   const pts = ps.map((p, i) => [x(i + 1), y(p)]);
+   s += `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${col(m)}" stroke-width="2.5" stroke-dasharray="${dash[t]}"/>`;
+   s += pts.map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3.5" fill="${col(m)}" stroke="var(--panel)" stroke-width="1.5"/>`).join("");
+   ends.push([pts[5][1], `${MN[m].split(" ")[0]} ${t}`]);
+  }
+  ends.sort((a, b) => a[0] - b[0]);
+  for (let i = 1; i < ends.length; i++) if (ends[i][0] - ends[i - 1][0] < 13) ends[i][0] = ends[i - 1][0] + 13;
+  for (const [ly, lab] of ends) s += `<text x="${W - R + 6}" y="${ly + 4}" style="fill:var(--ink)">${lab}</text>`;
+  svg.innerHTML = s;
+ }
+ const ro = new ResizeObserver(draw); ro.observe(svg);
+
+ // ---- Speaker notes toggle ----
+ const nb = $("notes-btn");
+ const setNotes = on => { document.body.classList.toggle("notes-on", on); nb.setAttribute("aria-pressed", on); };
+ nb.addEventListener("click", () => setNotes(!document.body.classList.contains("notes-on")));
+
+ // ---- Navigation ----
+ const deck = $("deck"), slides = [...deck.querySelectorAll(".slide")];
+ const cur = () => Math.round(deck.scrollLeft / deck.clientWidth);
+ const go = i => slides[Math.max(0, Math.min(slides.length - 1, i))].scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", inline: "start", block: "nearest"});
+ const upd = () => { const i = cur(); $("count").textContent = `${i + 1} / ${slides.length}`; if (location.hash !== "#" + slides[i].id) history.replaceState(null, "", "#" + slides[i].id); };
+ $("prev").addEventListener("click", () => go(cur() - 1));
+ $("next").addEventListener("click", () => go(cur() + 1));
+ document.addEventListener("keydown", e => {
+  if (["ArrowRight","PageDown"," "].includes(e.key)) { e.preventDefault(); go(cur() + 1); }
+  if (["ArrowLeft","PageUp"].includes(e.key)) { e.preventDefault(); go(cur() - 1); }
+  if (e.key === "n" || e.key === "N") setNotes(!document.body.classList.contains("notes-on"));
+ });
+ let tm; deck.addEventListener("scroll", () => { clearTimeout(tm); tm = setTimeout(upd, 80); });
+ addEventListener("resize", () => { const i = slides.findIndex(s => "#" + s.id === location.hash); if (i >= 0) deck.scrollLeft = i * deck.clientWidth; });
+ const start = () => { const i = slides.findIndex(s => "#" + s.id === location.hash); if (i > 0) deck.scrollLeft = i * deck.clientWidth; upd(); };
+ addEventListener("hashchange", () => { const i = slides.findIndex(s => "#" + s.id === location.hash); if (i >= 0 && i !== cur()) go(i); });
+ start();
+}
+</script>
+</body>
+</html>

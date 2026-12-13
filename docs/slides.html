@@ -297,6 +297,67 @@ nav button:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
  <p class="sub">Code, data and analysis notebook: project repository (branch experiment-build).</p>
 </div></section>
 
+<!-- ================= M's part (added by M): slides 2, 4 and 6 of the 7-slide talk ================= -->
+
+<section class="slide" id="m-background"><div class="frame">
+ <p class="kicker">Background <span class="flag">M</span></p>
+ <h2>Coase: the starting allocation decides who pays, not what it costs</h2>
+ <div class="cols">
+  <ul>
+   <li><b>Coase (1960):</b> tradable rights flow to whoever values them most</li>
+   <li><b>Montgomery (1972):</b> any split of a permit cap → same least-cost outcome</li>
+   <li><b>Hahn (1984):</b> unless one firm has market power</li>
+   <li><b>EU ETS:</b> early phases gave permits out free (grandfathering)</li>
+  </ul>
+  <div>
+   <p><b>Our question:</b> does Coase still hold when AI agents do the trading?</p>
+   <p class="grp">What could break it</p>
+   <ul>
+    <li><b>H1</b> Market power</li>
+    <li><b>H2</b> Anchoring on starting position</li>
+    <li><b>H3</b> Agent capability</li>
+   </ul>
+  </div>
+ </div>
+ <div class="foot"><span>Coase (1960) · Montgomery (1972) · Hahn (1984) · Mazur (2025)</span><span>M · 1:15</span></div>
+</div></section>
+
+<style>#m-results .bars{gap:max(3px,.45cqw)}#m-results .bar .tr{height:max(10px,1.6cqw)}#m-results .grp{margin-top:2px}#m-results .frame{overflow-y:auto}</style>
+<section class="slide" id="m-results"><div class="frame">
+ <p class="kicker">Results <span class="flag">M</span></p>
+ <h2>Sonnet reaches the Coase outcome under any allocation; Haiku doesn't</h2>
+ <div class="cols w">
+  <div>
+   <div class="bars" id="m-res-bars"></div>
+   <div class="key"><span><i style="background:var(--haiku)"></i>Haiku 5.5</span><span><i style="background:var(--sonnet)"></i>Sonnet 5.5</span><span><i style="background:var(--soft);width:2px"></i>Random-bot floor</span></div>
+  </div>
+  <div style="display:flex;flex-direction:column;min-height:0">
+   <p class="grp" style="margin:0 0 4px">Mean clearing price by round</p>
+   <svg id="m-price-svg" role="img" aria-label="Mean clearing price by round for each model and treatment, falling toward the competitive price band of 21 to 22 euros" style="width:100%;flex:1;min-height:160px"></svg>
+   <p class="sub" style="font-size:max(13px,1.3cqw);margin:4px 0 0">Sonnet reaches €21–22 by round 4; Haiku is still falling at round 6.</p>
+  </div>
+ </div>
+ <div class="foot"><span>Mean efficiency (95% bootstrap CI). Allocation effect: Haiku p = 0.0002, Sonnet p = 0.49 (Kruskal–Wallis within each model).</span><span>M · 1:45</span></div>
+</div></section>
+
+<section class="slide" id="m-context"><div class="frame">
+ <p class="kicker">Discussion: what it means <span class="flag">M</span></p>
+ <h2>Allocation still decides who pays, and with simpler agents it can decide total cost again</h2>
+ <div class="cols w">
+  <ul>
+   <li><b>Coase's “who pays” holds:</b> trading moves money between firms, depending on where they start</li>
+   <li><b>No market-power strategy (Hahn):</b> Sonnet's dominant seller sold down to near-optimal holdings; Haiku's stopped once it felt “short”</li>
+   <li><b>EU ETS link:</b> grandfathering is the allocation that defeated Haiku; 7 of 8 markets never traded</li>
+  </ul>
+  <div>
+   <p class="grp" style="margin-top:0">Sonnet's power firm: how far ahead it ends up</p>
+   <div class="bars" id="m-pay-bars"></div>
+   <p class="sub" style="font-size:max(13px,1.3cqw);margin-top:8px">Same efficient outcome both times (≈99.6%), very different winners.</p>
+  </div>
+ </div>
+ <div class="foot"><span><b>Policy reading:</b> if trading is delegated to AI agents, the allocation rule can matter again, unless the agents are capable enough.</span><span>M · 1:00</span></div>
+</div></section>
+
 </div>
 <nav aria-label="Slide controls">
  <button id="prev" type="button" aria-label="Previous slide">←</button>
@@ -392,6 +453,48 @@ nav button:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
  const start = () => { const i = slides.findIndex(s => "#" + s.id === location.hash); if (i > 0) deck.scrollLeft = i * deck.clientWidth; upd(); };
  addEventListener("hashchange", () => { const i = slides.findIndex(s => "#" + s.id === location.hash); if (i >= 0 && i !== cur()) go(i); });
  start();
+}
+</script>
+<script>
+// ---- M's slides (m-results, m-context): self-contained so Julia's script above is unchanged ----
+{
+ const CELLS = [["haiku","T1",8.2,0,25,8],["sonnet","T1",99.7,99.3,100,6],["haiku","T3",93.5,85,99,8],["haiku","T4",79.3,68,90,8],["sonnet","T4",99.6,99.1,99.9,6]];
+ const PRICES = [["haiku","T3",[51.1,47.8,39.6,35.9,28,24.5]],["haiku","T4",[61.4,52.4,44.9,38.4,34.4,25.8]],["sonnet","T1",[36.7,29.8,24.5,22.2,22,21.9]],["sonnet","T4",[55.4,46.3,41.3,35.8,28.6,24.2]]];
+ const ZI = {T1:10.4, T3:13.9, T4:10.2};
+ const TN = {T1:"T1 Grandfathering", T3:"T3 Inverted", T4:"T4 Concentrated"};
+ const MN = {haiku:"Haiku 5.5", sonnet:"Sonnet 5.5"};
+ const $ = id => document.getElementById(id);
+ const bar = (label, v, cls, txt, mark) =>
+  `<div class="bar ${cls}"><div class="lab"><span>${label}</span><b>${txt}</b></div><div class="tr"><div class="fill" style="width:${Math.max(0, Math.min(100, v))}%"></div>${mark != null ? `<div class="mk" style="left:${mark}%"></div>` : ""}</div></div>`;
+ $("m-res-bars").innerHTML = ["T1","T3","T4"].map(t =>
+  `<div class="grp">${TN[t]}</div>` + CELLS.filter(c => c[1] === t).map(c =>
+   bar(`${MN[c[0]]}, n=${c[5]}`, c[2], c[0], `${c[2]}% (${c[3]}–${c[4]})`, ZI[t])).join("")).join("");
+ $("m-pay-bars").innerHTML = [["T1 Grandfathering",21],["T4 Concentrated",761]].map(([n, v]) => bar(n, v / 761 * 100, "sonnet", `+€${v}`)).join("");
+ const svg = $("m-price-svg");
+ const col = m => getComputedStyle(document.documentElement).getPropertyValue(m === "haiku" ? "--haiku" : "--sonnet").trim();
+ const dash = {T1:"", T3:"2 4", T4:"8 4"};
+ function draw() {
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const L = 36, R = 82, T = 8, B = 22, lo = 15, hi = 65, n = 6;
+  const x = r => L + (r - 1) / (n - 1) * (W - L - R);
+  const y = p => T + (hi - p) / (hi - lo) * (H - T - B);
+  let s = `<rect x="${L}" y="${y(22)}" width="${W - L - R}" height="${y(21) - y(22)}" fill="var(--rule)"/><text x="${L + 4}" y="${y(21) + 14}">competitive €21–22</text>`;
+  for (const p of [20,30,40,50,60]) s += `<line x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}" stroke="var(--rule)" stroke-width="0.6"/><text x="${L - 5}" y="${y(p) + 4}" text-anchor="end">€${p}</text>`;
+  for (let r = 1; r <= n; r++) s += `<text x="${x(r)}" y="${H - 5}" text-anchor="middle">R${r}</text>`;
+  const ends = [];
+  for (const [m, t, ps] of PRICES) {
+   const pts = ps.map((p, i) => [x(i + 1), y(p)]);
+   s += `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${col(m)}" stroke-width="2.5" stroke-dasharray="${dash[t]}"/>`;
+   s += pts.map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3.5" fill="${col(m)}" stroke="var(--panel)" stroke-width="1.5"/>`).join("");
+   ends.push([pts[5][1], `${MN[m].split(" ")[0]} ${t}`]);
+  }
+  ends.sort((a, b) => a[0] - b[0]);
+  for (let i = 1; i < ends.length; i++) if (ends[i][0] - ends[i - 1][0] < 13) ends[i][0] = ends[i - 1][0] + 13;
+  for (const [ly, lab] of ends) s += `<text x="${W - R + 6}" y="${ly + 4}" style="fill:var(--ink)">${lab}</text>`;
+  svg.innerHTML = s;
+ }
+ const mro = new ResizeObserver(draw); mro.observe(svg);
 }
 </script>
 </body>
